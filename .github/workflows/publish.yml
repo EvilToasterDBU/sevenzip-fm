@@ -1,0 +1,63 @@
+name: Publish signed packages
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Successful Linux packages run ID on main
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      actions: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify build origin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.build }}
+        run: |
+          [[ $RUN =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > run.json
+          jq -e '.path==".github/workflows/build.yml" and .conclusion=="success" and .head_branch=="main" and .event=="workflow_dispatch" and .head_repository.full_name==.repository.full_name' run.json
+          git fetch origin "$(jq -r .head_sha run.json)" --depth=1
+          git diff --exit-code FETCH_HEAD HEAD -- Cargo.toml Cargo.lock src dolphin packaging/flatpak packaging/aur .github/workflows/build.yml packaging/dist/native.sh
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build }}
+          path: input
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y rpm apt-utils createrepo-c flatpak
+      - name: Sign repository indexes and packages
+        env:
+          KEY: ${{ secrets.PACKAGE_SIGNING_KEY }}
+        run: |
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill gpg-agent; rm -rf "$GNUPGHOME"' EXIT
+          printf '%s' "$KEY" | gpg --batch --import
+          unset KEY
+          bash packaging/dist/publish.sh
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Publish downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" release/* --clobber
+          else
+            gh release create "$tag" --verify-tag --title "SevenZip FM $tag" --notes "Linux x86_64 packages. The UI is in Russian. For installation and signed repositories see https://sevenzip.toshta.su/." release/*
+          fi
+      - uses: actions/deploy-pages@v4
