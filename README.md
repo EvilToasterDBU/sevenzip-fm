@@ -1,72 +1,84 @@
+**English** · [Русский (README-RUS)](README-RUS.md)
+
 # SevenZip FM
 
-Независимый файловый менеджер для Linux на Rust и GTK 3. Архивные операции выполняет установленный в PATH процесс `7z`. Программа не меняет системные ассоциации файлов.
+SevenZip FM is a Linux archive manager built with Rust and GTK 3. It runs the system `7z` command directly and adds archive actions to KDE Dolphin. The application interface is currently in Russian.
 
-![SevenZip FM](toolbar-preview.png)
+![SevenZip FM showing the contents of a ZIP archive in dark mode](docs/window.png)
 
+## Features
 
-Для CachyOS и Arch нужны Rust с Cargo, gtk3, pkgconf, 7zip, coreutils и xdg-utils. Запуск из каталога проекта
+- Browse archives and local folders side by side. Press **F9** to toggle the second pane.
+- Drag files and folders from Dolphin into the current archive folder, or drag archive entries out to Dolphin.
+- Create encrypted archives, split volumes, test archive integrity and calculate SHA-256 checksums.
+- Use light or dark mode with system icons. File icons inside archives are chosen by name without extracting the files.
+- Create a 7z or ZIP archive directly from Dolphin's context menu. Existing archives are preserved by adding a number to the new name.
 
-```sh
-cargo run --release -- .
-cargo run --release -- /путь/к/архиву.7z
-```
+## Build and install
 
-Без аргументов откроется домашний каталог. В меню «Вид» можно включить вторую панель (F9) и переключить тему. Тёмная тема включена при первом запуске. Выбор хранится в `$XDG_CONFIG_HOME/sevenzip-fm/theme` или `~/.config/sevenzip-fm/theme`.
+Arch Linux users can build the [PKGBUILD](packaging/aur/PKGBUILD) for the tagged release with `makepkg -si` in `packaging/aur`. Use either the package or the per-user installer below to avoid duplicate Dolphin plugins.
 
-Enter открывает объект, Ctrl+PageDown пробует открыть файл как архив, Backspace поднимается на уровень выше. F2 переименовывает, F3 показывает первый МиБ текста, F4 запускает системное приложение, F5 и F6 копируют и перемещают, F7 создаёт папку. Ctrl+R обновляет список.
-
-Для упаковки выделите файлы в папке и нажмите «Добавить». Для извлечения выделите архив или откройте его и выделите записи. Без выделения внутри архива распаковывается весь архив. По умолчанию существующие файлы пропускаются. Удаление внутри архива необратимо. Внешнее приложение получает временную копию архивного файла, изменения обратно не записываются.
-
-Реализована часть функций Windows File Manager. Нет интеграции с Проводником, вложенной навигации по архивам и остановки операций. Список из 7z -slt рассчитан на имена без переводов строк в UTF-8. Некоторые методы сжатия несовместимы с отдельными форматами, в таком случае CLI покажет ошибку.
-
-Проверка с доступным графическим сеансом и установленным 7z
+On Arch Linux or CachyOS, install the build tools, runtime dependencies and optional KDE integration dependencies.
 
 ```sh
-cargo test -- --include-ignored
-cargo clippy --all-targets -- -D warnings
+sudo pacman -S --needed base-devel git rust gtk3 7zip desktop-file-utils xdg-utils cmake qt6-base kio kcoreaddons
+git clone https://github.com/EvilToasterDBU/sevenzip-fm.git
+cd sevenzip-fm
+./install.sh
 ```
 
-Панель и список файлов используют системную тему значков GTK.
+The installer builds a release binary in `~/.local/bin` and registers the application and Dolphin service menus for the current user. It leaves file associations unchanged. Run `./install.sh --default` to make SevenZip FM the default handler for all supported archive types, or choose individual types in Dolphin.
 
-## Установка в KDE
+To try the application without installing it, run `cargo run --release -- .` or pass an archive path instead of `.`. With no argument, SevenZip FM opens your home folder.
 
-`./install.sh` собирает release-версию, устанавливает её в `~/.local/bin` и добавляет SevenZip FM в меню приложений и список обработчиков архивов. Нужны desktop-file-utils и xdg-utils. Для значка используется тип application-x-7z-compressed из текущей темы.
+## Using the file manager
 
-Чтобы назначить SevenZip FM по умолчанию для всех типов из sevenzip-fm.desktop, выполните `./install.sh --default`. Для одного расширения используйте свойства файла в Dolphin. Сжатый TAR поддерживает просмотр, извлечение, добавление и удаление. Во временной папке нужно место для внутреннего TAR. Он удаляется при выходе из архива.
+| Shortcut | Action |
+| --- | --- |
+| Enter / Backspace | Open the selection / go up one level |
+| Ctrl+Page Down | Try to open the selected file as an archive |
+| F2 | Rename |
+| F3 / F4 | Preview the first MiB as text / open with the default application |
+| F5 / F6 | Copy / move |
+| F7 | Create a folder |
+| F9 | Toggle the second pane |
+| Ctrl+R | Refresh |
 
-## Выделение и извлечение мышью
+Drag from empty space to select a group of rows. Ctrl-click toggles individual items and Shift-click selects a range. To extract the whole archive, clear the selection first. Deleting entries from an archive is permanent. Changes to temporary copies opened in external editors are not written back.
 
-Начните выделение рамкой на пустом месте списка и проведите по нужным строкам с зажатой левой кнопкой. Ctrl добавляет отдельные строки, Shift выделяет диапазон. Перетащите выделение за имя файла в папку Dolphin и выберите «Копировать сюда» либо бросьте его во вторую панель (F9). Исходный архив не изменяется.
+## Dolphin integration
 
-Файлы сначала распаковываются во временную папку, которая удаляется при закрытии приложения. Дождитесь окончания копирования перед выходом. Для больших файлов нужны свободное место во временной папке и время на распаковку, в этот момент окно может не отвечать. Для ссылок и специальных файлов используйте «Извлечь». Если программа запросила пароль после перетаскивания, введите его и повторите перенос.
+Right-click local files in the same folder and choose **SevenZip FM**. Quick creation uses the file stem, the folder name or the parent folder name for a group. The optional KIO plugin previews the resulting names. Restart Dolphin or sign back into Plasma if generic labels remain after installation.
 
-## Добавление из Dolphin
-
-Откройте нужную папку внутри архива и перетащите на список файлы или каталоги из Dolphin. Исходники остаются на месте. Совпадающие имена требуют подтверждения, каталоги объединяются. При необходимости программа запросит пароль. Временная копия создаётся на время упаковки. Поддерживаются локальные обычные файлы и каталоги без символических ссылок. Для изменения TAR.XZ, TAR.GZ, TAR.BZ2, TAR.ZST и TAR.LZMA программа использует 7z и соответствующую утилиту сжатия (xz, gzip, bzip2, zstd или lzma). Для путей с префиксом ./ нужен GNU tar. При каждом изменении архив полностью пересжимается. Нужны место для временных копий TAR и свободное место рядом с архивом. Права доступа сохраняются, параметры сжатия могут измениться.
-
-Для добавления и удаления в обычных незашифрованных RAR нужен отдельный rar от RARLAB в PATH или ~/.local/bin/rar. Он не входит в поставку. Без него доступны просмотр и распаковка. Удаление последней записи, если оно уничтожило бы сам RAR, отменяется.
-
-## Контекстное меню Dolphin
-
-Скрипт установки регистрирует подменю SevenZip FM в пользовательском каталоге KIO servicemenus. В Dolphin выберите локальные файлы или папки из одного каталога, нажмите правую кнопку и выберите «Добавить к архиву…». Для архивов также доступны «Распаковать здесь» и «Распаковать в отдельную папку». При выборе нескольких архивов каждый распаковывается рядом с собой. При совпадении имён новый файл получает числовой суффикс. Программа запрашивает пароль при необходимости.
-
-Команды для запуска без основного окна
+The same actions are available from the terminal.
 
 ```sh
 sevenzip-fm --add file1 file2
+sevenzip-fm --quick-7z folder
+sevenzip-fm --quick-zip file1 file2
 sevenzip-fm --extract-here archive.zip
 sevenzip-fm --extract-folder archive.7z archive.tar.gz
 ```
 
-### Быстрое создание 7z и ZIP
+Quick extraction renames incoming files on conflicts. The interactive extraction dialog skips existing files by default.
 
-В подменю SevenZip FM выберите «Добавить в имя.7z» или «Добавить в имя.zip». Для одного файла берётся имя без последнего расширения, для папки сохраняется её полное имя. Для нескольких объектов используется имя родительского каталога. Занятые имена пропускаются с добавлением (2), (3) и т. д. Публикация готового архива выполняется без перезаписи. При успешном завершении окно не открывается.
+## Formats and limitations
 
-Для реальных имён в меню нужен плагин KIO из dolphin/ (CMake, C++20, Qt6 Widgets, KF6 KIO и CoreAddons). Установщик собирает его в пользовательский каталог и добавляет путь к нему в QT_PLUGIN_PATH через скрипт Plasma. Перезапустите Dolphin, при необходимости перезайдите в Plasma. Без плагина команды сохраняют общие подписи и автоматически вычисляют имена при запуске.
+- Compressed TAR archives are unpacked to a temporary TAR for browsing. Adding or deleting entries recompresses the archive and verifies the result before replacing the original. Install GNU tar and the matching compressor (`xz`, `gzip`, `bzip2`, `zstd` or `lzma`). Keep enough space for temporary copies and the new archive.
+- Viewing and extracting RAR files uses 7-Zip. Editing unencrypted RAR archives requires the separate RARLAB `rar` executable in `PATH` or `~/.local/bin`. It is not bundled.
+- Dragging files out uses temporary storage. Wait for the copy to finish before closing the application. Drag and drop supports regular local files and folders without symbolic links.
+- Nested archive navigation and cancellation are not supported. Archive listings assume UTF-8 filenames without line breaks.
 
-В терминале доступны `sevenzip-fm --quick-7z file1 file2` и `sevenzip-fm --quick-zip folder`.
+## Development
 
-## Лицензия
+```sh
+cargo test --locked
+cargo test --locked -- --include-ignored
+cargo clippy --all-targets -- -D warnings
+```
 
-[MIT](LICENSE). Внешние архиваторы устанавливаются отдельно и распространяются на условиях их собственных лицензий.
+The second command includes the GTK test and requires a graphical session.
+
+## License
+
+[MIT](LICENSE). External archivers are distributed separately under their own licenses.

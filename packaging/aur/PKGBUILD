@@ -1,0 +1,44 @@
+# Maintainer: EvilToasterDBU <15957247+EvilToasterDBU@users.noreply.github.com>
+pkgname=sevenzip-fm
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='GTK archive manager for 7-Zip with Dolphin integration'
+arch=('x86_64')
+url='https://github.com/EvilToasterDBU/sevenzip-fm'
+license=('MIT')
+depends=('7zip' 'gtk3' 'glib2' 'glibc' 'libgcc' 'libstdc++' 'pango' 'coreutils' 'xdg-utils' 'kio' 'kcoreaddons' 'qt6-base' 'xz' 'gzip' 'bzip2' 'zstd' 'tar')
+makedepends=('cargo' 'cmake')
+optdepends=('dolphin: KDE file manager context menu' 'rar: update unencrypted RAR archives')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('65490d5ad570eabbbbfe35998b43e0b616df9eff89bef4d92293c2a8a42276d0')
+
+prepare() {
+    cd "$pkgname-$pkgver"
+    cargo fetch --locked --target "${CARCH}-unknown-linux-gnu"
+}
+
+build() {
+    cd "$pkgname-$pkgver"
+    cargo build --release --frozen
+    cmake -S dolphin -B build -DCMAKE_BUILD_TYPE=None
+    cmake --build build
+}
+
+check() {
+    cd "$pkgname-$pkgver"
+    cargo test --release --frozen
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    install -Dm755 target/release/sevenzip-fm "$pkgdir/usr/bin/sevenzip-fm"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 sevenzip-fm.desktop "$pkgdir/usr/share/applications/sevenzip-fm.desktop"
+    install -Dm755 build/sevenzipnames.so "$pkgdir/usr/lib/qt6/plugins/kf6/kfileitemaction/sevenzipnames.so"
+    local formats file
+    formats=$(sed -n 's/^MimeType=//p' sevenzip-fm.desktop)
+    for file in dolphin/*.desktop; do
+        sed -e 's|@BIN@|/usr/bin/sevenzip-fm|g' -e "s|@ARCHIVES@|$formats|g" "$file" |
+            install -Dm644 /dev/stdin "$pkgdir/usr/share/kio/servicemenus/${file##*/}"
+    done
+}
