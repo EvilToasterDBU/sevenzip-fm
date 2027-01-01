@@ -1,6 +1,6 @@
 # Maintainer: EvilToasterDBU <15957247+EvilToasterDBU@users.noreply.github.com>
 pkgname=sevenzip-fm
-pkgver=0.1.1
+pkgver=0.1.0
 pkgrel=1
 pkgdesc='GTK archive manager for 7-Zip with Dolphin integration'
 arch=('x86_64' 'aarch64')
@@ -10,7 +10,7 @@ depends=('7zip' 'gtk3' 'glib2' 'glibc' 'libgcc' 'libstdc++' 'pango' 'coreutils' 
 makedepends=('cargo' 'cmake')
 optdepends=('dolphin: KDE file manager context menu' 'rar: update unencrypted RAR archives')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('668e73e8efc838e53fad145a018e494e51b8f4d52c1f84fedc02fa51d7d9c59a')
+sha256sums=('65490d5ad570eabbbbfe35998b43e0b616df9eff89bef4d92293c2a8a42276d0')
 
 prepare() {
     cd "$pkgname-$pkgver"
