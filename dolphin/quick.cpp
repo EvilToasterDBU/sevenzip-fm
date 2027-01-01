@@ -49,8 +49,9 @@ public:
       return false;
     for (auto *action : menu->actions()) {
       for (const QString &ext : {QStringLiteral("7z"), QStringLiteral("zip")}) {
-        if (action->text().remove('&') !=
-            QStringLiteral("Добавить в имя.") + ext)
+        const auto label = action->text().remove('&');
+        const bool russian = label == QStringLiteral("Добавить в имя.") + ext;
+        if (!russian && label != QStringLiteral("Add to name.") + ext)
           continue;
         auto name = base + "." + ext;
         for (int n = 2;
@@ -58,7 +59,7 @@ public:
                            QFileInfo(directory.filePath(name)).isSymLink());
              ++n)
           name = base + " (" + QString::number(n) + ")." + ext;
-        action->setText(QStringLiteral("Добавить в ") +
+        action->setText((russian ? QStringLiteral("Добавить в ") : QStringLiteral("Add to ")) +
                         name.replace("&", "&&"));
       }
     }

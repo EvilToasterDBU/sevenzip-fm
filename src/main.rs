@@ -1,3 +1,5 @@
+#[macro_use]
+mod locale;
 mod archive;
 mod drag;
 mod import;
@@ -26,7 +28,7 @@ fn dialog(w: &gtk::Window, title: &str) -> gtk::Dialog {
         Some(title),
         Some(w),
         gtk::DialogFlags::MODAL,
-        &[("OK", R::Ok), ("Отмена", R::Cancel)],
+        &[("OK", R::Ok), (tr!("Отмена", "Cancel"), R::Cancel)],
     );
     d.set_default_response(R::Ok);
     let b = d.content_area();
@@ -98,7 +100,7 @@ fn work<T: Send + 'static>(w: &gtk::Window, f: impl FnOnce() -> Res<T> + Send + 
     let p = gtk::ProgressBar::new();
     p.set_size_request(320, 22);
     p.set_show_text(true);
-    p.set_text(Some("Выполнение операции…"));
+    p.set_text(Some(tr!("Выполнение операции…", "Working…")));
     d.content_area().add(&p);
     let job = std::thread::spawn(f);
     let done = Rc::new(RefCell::new(None));
@@ -111,7 +113,7 @@ fn work<T: Send + 'static>(w: &gtk::Window, f: impl FnOnce() -> Res<T> + Send + 
                 job.take()
                     .unwrap()
                     .join()
-                    .unwrap_or_else(|_| Err("Ошибка операции".into())),
+                    .unwrap_or_else(|_| Err(tr!("Ошибка операции", "Operation failed").into())),
             );
             dlg.response(R::Ok);
             glib::ControlFlow::Break
@@ -232,8 +234,9 @@ impl Panel {
     }
     fn status(&self) {
         let sel = self.selected();
-        self.status.set_text(&format!(
+        self.status.set_text(&localized!(
             "  Выделено объектов: {} / {}      │      {} байт",
+            "  Selected: {} / {}      │      {} bytes",
             sel.len(),
             self.rows.borrow().iter().filter(|x| x.name != "..").count(),
             number(sel.iter().map(|x| x.size).sum())
@@ -371,7 +374,7 @@ impl Panel {
                     return Ok(());
                 }
                 Err(e) if e.to_lowercase().contains("password") => {
-                    l.password = self.prompt("Введите пароль", "", true)?
+                    l.password = self.prompt(tr!("Введите пароль", "Enter password"), "", true)?
                 }
                 Err(e) => return Err(e),
             }
@@ -407,7 +410,7 @@ impl Panel {
     }
     fn add(&self, files: Vec<String>) -> Res {
         let l = self.loc.borrow().clone();
-        let d = dialog(&self.win, "Добавить к архиву");
+        let d = dialog(&self.win, tr!("Добавить к архиву", "Add to archive"));
         let b = d.content_area();
         let name = if files.len() == 1 {
             Path::new(&files[0]).file_stem()
@@ -420,10 +423,10 @@ impl Panel {
         if files.contains(&suggested) {
             suggested = format!("{name} (2).7z");
         }
-        let dest = entry(&b, "Архив", &suggested);
+        let dest = entry(&b, tr!("Архив", "Archive"), &suggested);
         let fmt = choice(
             &b,
-            "Формат архива",
+            tr!("Формат архива", "Archive format"),
             &["7z", "zip", "tar", "gzip", "bzip2", "xz"],
             0,
         );
@@ -435,45 +438,70 @@ impl Panel {
         });
         let level = choice(
             &b,
-            "Уровень сжатия",
+            tr!("Уровень сжатия", "Compression level"),
             &[
-                "Без сжатия",
-                "Скоростной",
-                "Быстрый",
-                "Нормальный",
-                "Максимальный",
-                "Ультра",
+                tr!("Без сжатия", "Store"),
+                tr!("Скоростной", "Fastest"),
+                tr!("Быстрый", "Fast"),
+                tr!("Нормальный", "Normal"),
+                tr!("Максимальный", "Maximum"),
+                tr!("Ультра", "Ultra"),
             ],
             3,
         );
         let method = choice(
             &b,
-            "Метод сжатия",
-            &["Авто", "LZMA2", "LZMA", "PPMd", "BZip2", "Deflate"],
+            tr!("Метод сжатия", "Compression method"),
+            &[
+                tr!("Авто", "Auto"),
+                "LZMA2",
+                "LZMA",
+                "PPMd",
+                "BZip2",
+                "Deflate",
+            ],
             0,
         );
         let solid = choice(
             &b,
-            "Размер блока",
+            tr!("Размер блока", "Block size"),
             &[
-                "Авто",
-                "Непрерывный",
-                "Без непрерывного сжатия",
+                tr!("Авто", "Auto"),
+                tr!("Непрерывный", "Solid"),
+                tr!("Без непрерывного сжатия", "Non-solid"),
                 "64m",
                 "1g",
             ],
             0,
         );
-        let vol = entry(&b, "Разбить на тома размером (например, 100m)", "");
-        let pwd = entry(&b, "Введите пароль", "");
+        let vol = entry(
+            &b,
+            tr!(
+                "Разбить на тома размером (например, 100m)",
+                "Split into volumes, bytes (e.g. 100m)"
+            ),
+            "",
+        );
+        let pwd = entry(&b, tr!("Введите пароль", "Enter password"), "");
         pwd.set_visibility(false);
-        let repeat = entry(&b, "Повторите пароль", "");
+        let repeat = entry(&b, tr!("Повторите пароль", "Confirm password"), "");
         repeat.set_visibility(false);
-        let hide = gtk::CheckButton::with_label("Шифровать имена файлов (7z)");
+        let hide = gtk::CheckButton::with_label(tr!(
+            "Шифровать имена файлов (7z)",
+            "Encrypt file names (7z)"
+        ));
         b.add(&hide);
         accept(&d)?;
         let target = l.dir.join(dest.text().as_str());
-        if target.exists() && !message(&self.win, "Обновить существующий архив?", true)
+        if target.exists()
+            && !message(
+                &self.win,
+                tr!(
+                    "Обновить существующий архив?",
+                    "Update the existing archive?"
+                ),
+                true,
+            )
         {
             return Ok(());
         }
@@ -502,17 +530,25 @@ impl Panel {
             opts.push(format!("-v{}", vol.text()))
         }
         if pwd.text() != repeat.text() {
-            return Err("Пароли не совпадают".into());
+            return Err(tr!("Пароли не совпадают", "Passwords do not match").into());
         }
         if !pwd.text().is_empty() && f != "7z" && f != "zip" {
-            return Err("Шифрование доступно для 7z и ZIP".into());
+            return Err(tr!(
+                "Шифрование доступно для 7z и ZIP",
+                "Encryption is available for 7z and ZIP"
+            )
+            .into());
         }
         if f == "zip" && !pwd.text().is_empty() {
             opts.push("-mem=AES256".into())
         }
         if hide.is_active() {
             if f != "7z" || pwd.text().is_empty() {
-                return Err("Задайте пароль и выберите 7z".into());
+                return Err(tr!(
+                    "Задайте пароль и выберите 7z",
+                    "Set a password and select 7z"
+                )
+                .into());
             }
             opts.push("-mhe=on".into())
         }
@@ -522,7 +558,11 @@ impl Panel {
     fn action(&self, id: &str) -> Res {
         let mut l = self.loc.borrow().clone();
         if id == "rename" && (l.inner.is_some() || l.arc.as_deref().is_some_and(repack::rar)) {
-            return Err("Переименование в этом формате не поддерживается".into());
+            return Err(tr!(
+                "Переименование в этом формате не поддерживается",
+                "This format does not support renaming"
+            )
+            .into());
         }
         if id == "refresh" && l.inner.is_some() {
             self.prepare(&mut l)?;
@@ -535,8 +575,9 @@ impl Panel {
             .map(|x| format!("{}{}", l.prefix, x.name))
             .collect();
         let first = || {
-            sel.first()
-                .ok_or_else(|| "Выберите файл или папку".to_string())
+            sel.first().ok_or_else(|| {
+                tr!("Выберите файл или папку", "Select a file or folder").to_string()
+            })
         };
         let path = || -> Res<PathBuf> { Ok(l.dir.join(&first()?.name)) };
         let arc = || -> Res<PathBuf> { l.source().cloned().map(Ok).unwrap_or_else(path) };
@@ -546,7 +587,7 @@ impl Panel {
         };
         let local = || {
             if l.arc.is_some() {
-                Err("Сначала выйдите из архива".to_string())
+                Err(tr!("Сначала выйдите из архива", "Exit the archive first").to_string())
             } else {
                 Ok(())
             }
@@ -633,14 +674,17 @@ impl Panel {
                     )?;
                     let p = tmp.join(&x.name);
                     if !io(p.symlink_metadata())?.is_file() {
-                        return Err("Ожидался обычный файл".into());
+                        return Err(tr!("Ожидался обычный файл", "Expected a regular file").into());
                     }
                     if id == "view" {
                         return self.viewer(&p);
                     }
                     if !message(
                         w,
-                        "Открыть временную копию во внешней программе? Изменения не попадут в архив.",
+                        tr!(
+                            "Открыть временную копию во внешней программе? Изменения не попадут в архив.",
+                            "Open a temporary copy in an external application? Changes will not be saved to the archive."
+                        ),
                         true,
                     ) {
                         return Ok(());
@@ -659,8 +703,9 @@ impl Panel {
                 let x = first()?;
                 message(
                     w,
-                    &format!(
+                    &localized!(
                         "{}\n\nРазмер: {} байт\nСжато: {}\nИзменён: {}\nАтрибуты: {}\nCRC: {}\nМетод: {}",
+                        "{}\n\nSize: {} bytes\nPacked: {}\nModified: {}\nAttributes: {}\nCRC: {}\nMethod: {}",
                         x.name,
                         number(x.size),
                         x.packed,
@@ -680,32 +725,40 @@ impl Panel {
             }
             "extract" | "copy" if id == "extract" || l.arc.is_some() => {
                 let a = arc()?;
-                let d = dialog(w, "Распаковать");
+                let d = dialog(w, tr!("Распаковать", "Extract"));
                 let b = d.content_area();
                 let dest = entry(
                     &b,
-                    "Распаковать в",
+                    tr!("Распаковать в", "Extract to"),
                     &service::destination(l.arc.as_ref().unwrap_or(&a), true)
                         .unwrap_or_else(|_| l.dir.clone())
                         .to_string_lossy(),
                 );
-                let mode = choice(&b, "Режим путей", &["Полные пути", "Без путей"], 0);
-                let overwrite = choice(
+                let mode = choice(
                     &b,
-                    "Перезапись",
+                    tr!("Режим путей", "Path mode"),
                     &[
-                        "Пропустить существующие",
-                        "Автопереименование",
-                        "Переименовать старые",
-                        "Перезаписать всё",
+                        tr!("Полные пути", "Full paths"),
+                        tr!("Без путей", "No paths"),
                     ],
                     0,
                 );
-                let pwd = entry(&b, "Пароль", &l.password);
+                let overwrite = choice(
+                    &b,
+                    tr!("Перезапись", "Overwrite mode"),
+                    &[
+                        tr!("Пропустить существующие", "Skip existing files"),
+                        tr!("Автопереименование", "Auto rename"),
+                        tr!("Переименовать старые", "Rename existing files"),
+                        tr!("Перезаписать всё", "Overwrite all"),
+                    ],
+                    0,
+                );
+                let pwd = entry(&b, tr!("Пароль", "Password"), &l.password);
                 pwd.set_visibility(false);
                 accept(&d)?;
                 if dest.text().is_empty() {
-                    return Err("Укажите папку".into());
+                    return Err(tr!("Укажите папку", "Specify a folder").into());
                 }
                 let opts = vec![
                     format!("-o{}", l.dir.join(dest.text().as_str()).display()),
@@ -746,8 +799,9 @@ impl Panel {
                         Ok(s) => {
                             message(
                                 w,
-                                &format!(
+                                &localized!(
                                     "Ошибок нет\n{}",
+                                    "No errors\n{}",
                                     s.lines()
                                         .rev()
                                         .take(4)
@@ -762,7 +816,7 @@ impl Panel {
                             return Ok(());
                         }
                         Err(e) if e.to_lowercase().contains("password") => {
-                            pwd = self.prompt("Введите пароль", "", true)?
+                            pwd = self.prompt(tr!("Введите пароль", "Enter password"), "", true)?
                         }
                         Err(e) => return Err(e),
                     }
@@ -772,12 +826,16 @@ impl Panel {
                 first()?;
                 if !message(
                     w,
-                    &format!(
+                    &localized!(
                         "{} {} объектов?\n{}",
+                        "{} {} item(s)?\n{}",
                         if l.arc.is_some() {
-                            "Удалить из архива безвозвратно"
+                            tr!(
+                                "Удалить из архива безвозвратно",
+                                "Permanently delete from archive"
+                            )
                         } else {
-                            "Переместить в корзину"
+                            tr!("Переместить в корзину", "Move to Trash")
                         },
                         files.len(),
                         files.iter().take(6).cloned().collect::<Vec<_>>().join("\n")
@@ -805,9 +863,9 @@ impl Panel {
             }
             "rename" | "mkdir" | "new" => {
                 let old = if id == "rename" { &first()?.name } else { "" };
-                let n = self.prompt("Имя", old, false)?;
+                let n = self.prompt(tr!("Имя", "Name"), old, false)?;
                 if n.contains('/') || n == "." || n == ".." {
-                    return Err("Недопустимое имя".into());
+                    return Err(tr!("Недопустимое имя", "Invalid name").into());
                 }
                 let p = l.dir.join(&n);
                 if id == "rename" && l.arc.is_some() {
@@ -827,7 +885,7 @@ impl Panel {
                         }
                         _ => {
                             if p.symlink_metadata().is_ok() {
-                                return Err("Имя уже занято".into());
+                                return Err(tr!("Имя уже занято", "Name already taken").into());
                             }
                             io(fs::rename(path()?, p))?
                         }
@@ -847,16 +905,18 @@ impl Panel {
                     .map(|o| o.loc.borrow().dir.clone())
                     .unwrap_or_else(|| l.dir.clone());
                 let dest = l.dir.join(self.prompt(
-                    "Папка назначения",
+                    tr!("Папка назначения", "Destination folder"),
                     &default.to_string_lossy(),
                     false,
                 )?);
                 if !dest.is_dir() {
-                    return Err("Выберите существующую папку".into());
+                    return Err(
+                        tr!("Выберите существующую папку", "Select an existing folder").into(),
+                    );
                 }
                 for f in &files {
                     if dest.join(f).symlink_metadata().is_ok() {
-                        return Err(format!("Уже существует: {f}"));
+                        return Err(localized!("Уже существует: {f}", "Already exists: {f}"));
                     }
                 }
                 let mut cmd = Command::new(if id == "copy" { "cp" } else { "mv" });
@@ -901,7 +961,10 @@ impl Panel {
             "about" => {
                 message(
                     w,
-                    "SevenZip FM 0.1 · Rust / GTK 3\nНезависимый интерфейс для 7z",
+                    tr!(
+                        "SevenZip FM 0.1 · Rust / GTK 3\nНезависимый интерфейс для 7z",
+                        "SevenZip FM 0.1 · Rust / GTK 3\nIndependent interface for 7z"
+                    ),
                     false,
                 );
                 return Ok(());
@@ -919,7 +982,7 @@ impl Panel {
             .take(1024 * 1024)
             .read_to_end(&mut buf))?;
         self.text(
-            "Просмотр (первый МиБ)",
+            tr!("Просмотр (первый МиБ)", "View (first MiB)"),
             &String::from_utf8_lossy(&buf).replace('\0', "·"),
         )
     }
@@ -928,7 +991,7 @@ impl Panel {
             Some(title),
             Some(&self.win),
             gtk::DialogFlags::MODAL,
-            &[("Закрыть", R::Close)],
+            &[(tr!("Закрыть", "Close"), R::Close)],
         );
         d.set_default_size(760, 480);
         let v = gtk::TextView::new();
@@ -958,25 +1021,35 @@ impl Panel {
         if let Err(e) = self.action(id)
             && !e.is_empty()
         {
-            self.text("7-Zip — ошибка", &e).ok();
+            self.text(tr!("7-Zip — ошибка", "7-Zip error"), &e).ok();
         }
     }
 }
-const FILE: &[(&str, &str, &str)] = &[
-    ("Открыть", "open", ""),
-    ("Открыть внутри", "inside", "<Control>Page_Down"),
-    ("Открыть снаружи", "outside", "<Shift>Return"),
-    ("Просмотр", "view", "F3"),
-    ("Редактировать", "edit", "F4"),
-    ("Переименовать", "rename", "F2"),
-    ("Копировать…", "copy", "F5"),
-    ("Переместить…", "move", "F6"),
-    ("Удалить", "delete", "Delete"),
-    ("Свойства", "info", "<Alt>Return"),
-    ("Создать папку", "mkdir", "F7"),
-    ("Создать файл", "new", "<Control>n"),
-    ("Выход", "exit", "<Alt>F4"),
-];
+fn file_actions() -> [(&'static str, &'static str, &'static str); 13] {
+    [
+        (tr!("Открыть", "Open"), "open", ""),
+        (
+            tr!("Открыть внутри", "Open inside"),
+            "inside",
+            "<Control>Page_Down",
+        ),
+        (
+            tr!("Открыть снаружи", "Open outside"),
+            "outside",
+            "<Shift>Return",
+        ),
+        (tr!("Просмотр", "View"), "view", "F3"),
+        (tr!("Редактировать", "Edit"), "edit", "F4"),
+        (tr!("Переименовать", "Rename"), "rename", "F2"),
+        (tr!("Копировать…", "Copy…"), "copy", "F5"),
+        (tr!("Переместить…", "Move…"), "move", "F6"),
+        (tr!("Удалить", "Delete"), "delete", "Delete"),
+        (tr!("Свойства", "Properties"), "info", "<Alt>Return"),
+        (tr!("Создать папку", "Create folder"), "mkdir", "F7"),
+        (tr!("Создать файл", "Create file"), "new", "<Control>n"),
+        (tr!("Выход", "Exit"), "exit", "<Alt>F4"),
+    ]
+}
 fn menu(p: &Rc<Panel>, acc: &gtk::AccelGroup, items: &[(&str, &'static str, &str)]) -> gtk::Menu {
     let m = gtk::Menu::new();
     for &(label, id, key) in items {
@@ -1012,13 +1085,13 @@ fn panel(win: &gtk::Window, root: &gtk::Box, acc: &gtk::AccelGroup) -> Rc<Panel>
     view.set_search_column(1);
     view.set_enable_tree_lines(false);
     for (i, (title, width)) in [
-        ("Имя", 305),
-        ("Размер", 100),
-        ("Сжато", 92),
-        ("Изменён", 160),
-        ("Атрибуты", 90),
+        (tr!("Имя", "Name"), 305),
+        (tr!("Размер", "Size"), 100),
+        (tr!("Сжато", "Packed"), 92),
+        (tr!("Изменён", "Modified"), 160),
+        (tr!("Атрибуты", "Attributes"), 90),
         ("CRC", 90),
-        ("Метод", 110),
+        (tr!("Метод", "Method"), 110),
     ]
     .iter()
     .enumerate()
@@ -1090,7 +1163,7 @@ fn panel(win: &gtk::Window, root: &gtk::Box, acc: &gtk::AccelGroup) -> Rc<Panel>
     let popup = menu(
         &p,
         acc,
-        &FILE[..9]
+        &file_actions()[..9]
             .iter()
             .map(|&(a, b, _)| (a, b, ""))
             .collect::<Vec<_>>(),
@@ -1208,7 +1281,8 @@ fn run_window(arg: PathBuf) {
         if let Err(e) = p.service(action, paths)
             && !e.is_empty()
         {
-            p.text("SevenZip FM — ошибка", &e).ok();
+            p.text(tr!("SevenZip FM — ошибка", "SevenZip FM error"), &e)
+                .ok();
             std::process::exit(1)
         }
         return;
@@ -1223,39 +1297,50 @@ fn run_window(arg: PathBuf) {
     let bar = gtk::MenuBar::new();
     root.add(&bar);
     for (title, items) in [
-        ("Файл", FILE),
+        (tr!("Файл", "File"), &file_actions()[..]),
         (
-            "Правка",
+            tr!("Правка", "Edit"),
             &[
-                ("Выделить всё", "all", "<Control>a"),
-                ("Снять выделение", "none", "<Control>u"),
-                ("Инвертировать выделение", "invert", "<Control>i"),
+                (tr!("Выделить всё", "Select all"), "all", "<Control>a"),
+                (
+                    tr!("Снять выделение", "Clear selection"),
+                    "none",
+                    "<Control>u",
+                ),
+                (
+                    tr!("Инвертировать выделение", "Invert selection"),
+                    "invert",
+                    "<Control>i",
+                ),
             ],
         ),
         (
-            "Вид",
+            tr!("Вид", "View"),
             &[
-                ("На уровень вверх", "up", "BackSpace"),
-                ("Обновить", "refresh", "<Control>r"),
+                (tr!("На уровень вверх", "Up one level"), "up", "BackSpace"),
+                (tr!("Обновить", "Refresh"), "refresh", "<Control>r"),
             ],
         ),
         (
-            "Избранное",
+            tr!("Избранное", "Favorites"),
             &[
-                ("Домашняя папка", "home", "<Alt>Home"),
-                ("Корень", "root", ""),
+                (tr!("Домашняя папка", "Home folder"), "home", "<Alt>Home"),
+                (tr!("Корень", "Root"), "root", ""),
             ],
         ),
         (
-            "Сервис",
+            tr!("Сервис", "Tools"),
             &[
-                ("Добавить к архиву…", "add", ""),
-                ("Распаковать…", "extract", ""),
-                ("Тестировать", "test", ""),
+                (tr!("Добавить к архиву…", "Add to archive…"), "add", ""),
+                (tr!("Распаковать…", "Extract…"), "extract", ""),
+                (tr!("Тестировать", "Test archive"), "test", ""),
                 ("SHA-256", "hash", ""),
             ],
         ),
-        ("Справка", &[("О программе", "about", "F1")]),
+        (
+            tr!("Справка", "Help"),
+            &[(tr!("О программе", "About"), "about", "F1")],
+        ),
     ] {
         let i = gtk::MenuItem::with_label(title);
         i.set_submenu(Some(&menu(&p, &acc, items)));
@@ -1265,12 +1350,12 @@ fn run_window(arg: PathBuf) {
     root.add(&tools);
     for (label, id, names) in [
         (
-            "Добавить",
+            tr!("Добавить", "Add"),
             "add",
             ["archive-insert", "list-add", "list-add-symbolic"],
         ),
         (
-            "Извлечь",
+            tr!("Извлечь", "Extract"),
             "extract",
             [
                 "archive-extract",
@@ -1279,27 +1364,27 @@ fn run_window(arg: PathBuf) {
             ],
         ),
         (
-            "Тест",
+            tr!("Тест", "Test"),
             "test",
             ["checkmark", "object-select", "object-select-symbolic"],
         ),
         (
-            "Копировать",
+            tr!("Копировать", "Copy"),
             "copy",
             ["edit-copy", "edit-copy-symbolic", "document-new"],
         ),
         (
-            "Переместить",
+            tr!("Переместить", "Move"),
             "move",
             ["edit-move", "go-next", "go-next-symbolic"],
         ),
         (
-            "Удалить",
+            tr!("Удалить", "Delete"),
             "delete",
             ["edit-delete", "user-trash", "edit-delete-symbolic"],
         ),
         (
-            "Информация",
+            tr!("Информация", "Info"),
             "info",
             [
                 "dialog-information",
@@ -1328,7 +1413,7 @@ fn run_window(arg: PathBuf) {
         tools.add(&b);
     }
     root.pack_start(&split, true, true, 0);
-    let toggle = gtk::MenuItem::with_label("Две панели");
+    let toggle = gtk::MenuItem::with_label(tr!("Две панели", "Two panes"));
     let (key, mods) = gtk::accelerator_parse("F9");
     toggle.add_accelerator("activate", &acc, key, mods, gtk::AccelFlags::VISIBLE);
     let q = p.clone();
@@ -1360,7 +1445,7 @@ fn run_window(arg: PathBuf) {
         .downcast::<gtk::Menu>()
         .unwrap();
     view_menu.append(&toggle);
-    let mode = gtk::CheckMenuItem::with_label("Тёмная тема");
+    let mode = gtk::CheckMenuItem::with_label(tr!("Тёмная тема", "Dark theme"));
     mode.set_active(dark);
     let parent = win.clone();
     mode.connect_toggled(move |item| {
@@ -1370,7 +1455,14 @@ fn run_window(arg: PathBuf) {
         if let Err(e) = fs::create_dir_all(path.parent().unwrap())
             .and_then(|_| fs::write(path, if dark { "dark" } else { "light" }))
         {
-            message(&parent, &format!("Не удалось сохранить тему — {e}"), false);
+            message(
+                &parent,
+                &localized!(
+                    "Не удалось сохранить тему — {e}",
+                    "Could not save theme — {e}"
+                ),
+                false,
+            );
         }
     });
     view_menu.append(&mode);
@@ -1383,7 +1475,7 @@ fn run_window(arg: PathBuf) {
     if let Err(e) = p.go(arg) {
         p.go(glib::home_dir()).ok();
         if !e.is_empty() {
-            p.text("Ошибка", &e).ok();
+            p.text(tr!("Ошибка", "Error"), &e).ok();
         }
     }
     #[cfg(test)]

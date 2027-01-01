@@ -8,11 +8,13 @@ Icon=application-x-7z-compressed
 Actions=SevenZipHere;SevenZipFolder;
 
 [Desktop Action SevenZipHere]
-Name=Распаковать здесь
+Name=Extract here
+Name[ru]=Распаковать здесь
 Icon=archive-extract
 Exec="@BIN@" --extract-here %F
 
 [Desktop Action SevenZipFolder]
-Name=Распаковать в отдельную папку
+Name=Extract to separate folder
+Name[ru]=Распаковать в отдельную папку
 Icon=folder
 Exec="@BIN@" --extract-folder %F

@@ -41,7 +41,7 @@ pub(crate) fn compress(tar: &Path, original: &Path, out: &Path) -> Res {
         "bz2" | "tbz" | "tbz2" => "bzip2",
         "zst" | "tzst" => "zstd",
         "lzma" => "lzma",
-        _ => return Err("Неизвестный формат сжатия".into()),
+        _ => return Err(tr!("Неизвестный формат сжатия", "Unknown compression format").into()),
     };
     let mut cmd = Command::new(tool);
     if tool == "gzip" {
@@ -53,24 +53,38 @@ pub(crate) fn compress(tar: &Path, original: &Path, out: &Path) -> Res {
     cmd.args(["-c", "--"])
         .arg(tar)
         .stdout(io(fs::File::create_new(out))?);
-    checked(&mut cmd).map_err(|e| format!("Ошибка сжатия ({tool}): {e}"))
+    checked(&mut cmd).map_err(|e| {
+        localized!(
+            "Ошибка сжатия ({tool}): {e}",
+            "Compression failed ({tool}): {e}"
+        )
+    })
 }
 
 fn rar_edit(loc: &Location, dir: &Path, op: &str, copy: &Path, entries: &[String]) -> Res {
     if !loc.password.is_empty() || loc.data.lines().any(|l| l == "Encrypted = +") {
-        return Err("Для зашифрованных RAR доступно только чтение".into());
+        return Err(tr!(
+            "Для зашифрованных RAR доступно только чтение",
+            "Encrypted RAR archives are read-only"
+        )
+        .into());
     }
     if entries.iter().any(|s| s.contains(['*', '?', '\\'])) {
-        return Err("RAR не поддерживает эти символы в именах".into());
+        return Err(tr!(
+            "RAR не поддерживает эти символы в именах",
+            "Unsupported characters in RAR entry names"
+        )
+        .into());
     }
     let exe = glib::find_program_in_path("rar")
         .or_else(|| {
             let p = glib::home_dir().join(".local/bin/rar");
             p.is_file().then_some(p)
         })
-        .ok_or(
+        .ok_or(tr!(
             "Для изменения RAR нужен rar от RARLAB. Утилита unrar поддерживает только чтение.",
-        )?;
+            "Editing RAR archives requires rar from RARLAB. unrar only supports reading."
+        ))?;
     io(fs::copy(loc.arc.as_ref().unwrap(), copy))?;
     checked(
         Command::new(exe)
@@ -80,27 +94,38 @@ fn rar_edit(loc: &Location, dir: &Path, op: &str, copy: &Path, entries: &[String
             .args(entries),
     )?;
     if !copy.exists() {
-        return Err("RAR удалил бы весь архив. Оригинал сохранён.".into());
+        return Err(tr!(
+            "RAR удалил бы весь архив. Оригинал сохранён.",
+            "This would delete the entire RAR archive. Original preserved."
+        )
+        .into());
     }
     Ok(())
 }
 
 // Work on private copies. The last rename stays on the original filesystem.
 pub fn edit(loc: &Location, dir: &Path, op: &str, entries: &[String]) -> Res {
-    let original = loc.arc.as_ref().ok_or("Нет открытого архива")?;
+    let original = loc
+        .arc
+        .as_ref()
+        .ok_or(tr!("Нет открытого архива", "No open archive"))?;
     if entries.is_empty() {
-        return Err("Нет выбранных объектов".into());
+        return Err(tr!("Нет выбранных объектов", "No selected items").into());
     }
     let before = stamp(original)?;
     let meta = io(original.metadata())?;
     if meta.permissions().readonly() {
-        return Err("Архив только для чтения".into());
+        return Err(tr!("Архив только для чтения", "Read-only archive").into());
     }
     let tmp = io(tempfile::tempdir_in(&loc.dir))?;
     let out = tmp.path().join(original.file_name().unwrap());
     if let Some(inner) = &loc.inner {
         if inner.stamp != before {
-            return Err("Архив изменился на диске. Обновите список (Ctrl+R).".into());
+            return Err(tr!(
+                "Архив изменился на диске. Обновите список (Ctrl+R).",
+                "Archive changed on disk. Refresh the list (Ctrl+R)."
+            )
+            .into());
         }
         let workspace = io(tempfile::tempdir())?;
         let tar = workspace.path().join("updated.tar");
@@ -117,7 +142,7 @@ pub fn edit(loc: &Location, dir: &Path, op: &str, entries: &[String]) -> Res {
         rar_edit(loc, dir, op, &out, entries)?;
         verify_changes(&out, op, entries)?;
     } else {
-        return Err("Неподдерживаемый тип архива".into());
+        return Err(tr!("Неподдерживаемый тип архива", "Unsupported archive type").into());
     }
     archive::command(dir, "t", &out, &[], &[], "")?;
     io(fs::set_permissions(
@@ -126,7 +151,11 @@ pub fn edit(loc: &Location, dir: &Path, op: &str, entries: &[String]) -> Res {
     ))?;
     io(io(fs::File::open(&out))?.sync_all())?;
     if stamp(original)? != before {
-        return Err("Архив изменён другой программой, запись отменена".into());
+        return Err(tr!(
+            "Архив изменён другой программой, запись отменена",
+            "Another program modified this archive. Save cancelled."
+        )
+        .into());
     }
     io(fs::rename(out, original))
 }
@@ -146,7 +175,7 @@ fn edit_dot_tar(loc: &Location, dir: &Path, op: &str, tar: &Path, entries: &[Str
             .components()
             .any(|c| !matches!(c, std::path::Component::Normal(_)))
         {
-            return Err("Недопустимый путь".into());
+            return Err(tr!("Недопустимый путь", "Invalid path").into());
         }
         if op == "d" || dir.join(name).is_file() {
             remove.push(raw);
@@ -191,8 +220,9 @@ fn verify_changes(path: &Path, op: &str, entries: &[String]) -> Res {
                 .next()
                 .is_some_and(|s| s.starts_with(&prefix));
         if present != (op == "a") {
-            return Err(format!(
-                "Не удалось подтвердить изменение записи «{entry}». Оригинал сохранён."
+            return Err(localized!(
+                "Не удалось подтвердить изменение записи «{entry}». Оригинал сохранён.",
+                "Could not verify the change to “{entry}”. Original preserved."
             ));
         }
     }

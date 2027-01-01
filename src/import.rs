@@ -8,14 +8,17 @@ struct Batch {
 
 impl Batch {
     fn new(loc: &Location, files: Vec<PathBuf>) -> Res<Self> {
-        let archive = loc.arc.as_ref().ok_or("Архив закрыт")?;
+        let archive = loc
+            .arc
+            .as_ref()
+            .ok_or(tr!("Архив закрыт", "Archive closed"))?;
         if files.is_empty() {
-            return Err("Нет локальных файлов".into());
+            return Err(tr!("Нет локальных файлов", "No local files").into());
         }
         if loc.prefix.split('/').any(|part| matches!(part, "." | ".."))
             || loc.prefix.starts_with('/')
         {
-            return Err("Недопустимый путь в архиве".into());
+            return Err(tr!("Недопустимый путь в архиве", "Invalid path inside archive").into());
         }
         let existing = archive::parse(&loc.data, &loc.prefix);
         let mut entries = vec![];
@@ -24,20 +27,28 @@ impl Batch {
             let name = src
                 .file_name()
                 .and_then(|n| n.to_str())
-                .ok_or("Имя файла не в UTF-8")?;
+                .ok_or(tr!("Имя файла не в UTF-8", "File name is not UTF-8"))?;
             let path = io(src.canonicalize())?;
             if archive.starts_with(&path) {
-                return Err(
-                    "Нельзя добавить архив в себя или упаковать его родительскую папку".into(),
-                );
+                return Err(tr!(
+                    "Нельзя добавить архив в себя или упаковать его родительскую папку",
+                    "Cannot add an archive to itself or compress its parent folder"
+                )
+                .into());
             }
             let entry = format!("{}{name}", loc.prefix);
             if entries.contains(&entry) {
-                return Err(format!("Два объекта с именем {name}"));
+                return Err(localized!(
+                    "Два объекта с именем {name}",
+                    "Duplicate name: {name}"
+                ));
             }
             if let Some(old) = existing.iter().find(|row| row.name == name) {
                 if old.dir != src.is_dir() {
-                    return Err(format!("Конфликт имён файла и папки: {name}"));
+                    return Err(localized!(
+                        "Конфликт имён файла и папки: {name}",
+                        "File and folder name conflict: {name}"
+                    ));
                 }
                 conflicts.push(entry.clone());
             }
@@ -51,7 +62,10 @@ impl Batch {
     }
 
     fn apply(self, loc: &Location) -> Res {
-        let target = loc.arc.as_ref().ok_or("Архив закрыт")?;
+        let target = loc
+            .arc
+            .as_ref()
+            .ok_or(tr!("Архив закрыт", "Archive closed"))?;
         let hidden = loc.data.trim_start().starts_with("Enter password:");
         let mut options = vec!["-sse".to_string()];
         if hidden {
@@ -73,7 +87,11 @@ impl Batch {
         io(fs::create_dir_all(&dest))?;
         for src in &self.files {
             if base.starts_with(io(src.canonicalize())?) {
-                return Err("Временная папка находится внутри источника".into());
+                return Err(tr!(
+                    "Временная папка находится внутри источника",
+                    "Temporary folder is inside the source"
+                )
+                .into());
             }
             drag::check(src)?;
         }
@@ -100,9 +118,13 @@ impl Panel {
         let paths = uris
             .iter()
             .map(|u| {
-                gio::File::for_uri(u)
-                    .path()
-                    .ok_or_else(|| "Поддерживаются только локальные файлы и папки".to_string())
+                gio::File::for_uri(u).path().ok_or_else(|| {
+                    tr!(
+                        "Поддерживаются только локальные файлы и папки",
+                        "Only local files and folders are supported"
+                    )
+                    .to_string()
+                })
             })
             .collect::<Res<Vec<_>>>()?;
 
@@ -111,8 +133,9 @@ impl Panel {
         if !batch.conflicts.is_empty()
             && !message(
                 &self.win,
-                &format!(
+                &localized!(
                     "Заменить совпадающие файлы и объединить папки?\n{}",
+                    "Replace matching files and merge folders?\n{}",
                     batch
                         .conflicts
                         .iter()
@@ -127,7 +150,7 @@ impl Panel {
             return Ok(());
         }
         if loc.password.is_empty() && loc.data.lines().any(|l| l == "Encrypted = +") {
-            loc.password = self.prompt("Пароль архива", "", true)?;
+            loc.password = self.prompt(tr!("Пароль архива", "Archive password"), "", true)?;
         }
         let current = loc.clone();
         let result = work(&self.win, move || batch.apply(&current));

@@ -6,7 +6,7 @@
 
 Linux packages for **x86_64 and AArch64** are available for pacman, APT, DNF and Flatpak. The AppImage includes 7-Zip and needs GTK 3 and glibc 2.39 or newer. The ARM build for Arch Linux includes Dolphin service menus with static labels. The x86_64 Arch package also ships the dynamic KIO label plugin.
 
-SevenZip FM is a Linux archive manager built with Rust and GTK 3. It runs the system `7z` command directly and adds archive actions to KDE Dolphin. The application interface is currently in Russian.
+SevenZip FM is a Linux archive manager built with Rust and GTK 3. It runs the system `7z` command directly and adds archive actions to KDE Dolphin. The interface uses Russian for Russian locales and English for all others.
 
 ![SevenZip FM showing the contents of a ZIP archive in dark mode](docs/window.png)
 

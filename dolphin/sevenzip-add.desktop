@@ -8,16 +8,19 @@ Icon=application-x-7z-compressed
 Actions=SevenZipAdd;SevenZip7z;SevenZipZip;
 
 [Desktop Action SevenZipAdd]
-Name=Добавить к архиву…
+Name=Add to archive…
+Name[ru]=Добавить к архиву…
 Icon=archive-insert
 Exec="@BIN@" --add %F
 
 [Desktop Action SevenZip7z]
-Name=Добавить в имя.7z
+Name=Add to name.7z
+Name[ru]=Добавить в имя.7z
 Icon=application-x-7z-compressed
 Exec="@BIN@" --quick-7z %F
 
 [Desktop Action SevenZipZip]
-Name=Добавить в имя.zip
+Name=Add to name.zip
+Name[ru]=Добавить в имя.zip
 Icon=application-zip
 Exec="@BIN@" --quick-zip %F

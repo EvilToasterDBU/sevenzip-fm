@@ -11,14 +11,20 @@ pub(super) fn check(path: &Path) -> Res {
             check(&io(child)?.path())?;
         }
     } else if !kind.is_file() {
-        return Err("Перетаскивание ссылок и специальных файлов не поддерживается".into());
+        return Err(tr!(
+            "Перетаскивание ссылок и специальных файлов не поддерживается",
+            "Dragging links and special files is unsupported"
+        )
+        .into());
     }
     Ok(())
 }
 
 // Strip the current archive folder, but retain the selected subtrees.
 fn stage(loc: &Location, names: &[String], temp: &Path) -> Res<Vec<PathBuf>> {
-    let archive = loc.source().ok_or("Откройте архив")?;
+    let archive = loc
+        .source()
+        .ok_or(tr!("Откройте архив", "Open an archive"))?;
     if names.is_empty() {
         return Err(String::new());
     }
@@ -31,7 +37,7 @@ fn stage(loc: &Location, names: &[String], temp: &Path) -> Res<Vec<PathBuf>> {
             .components()
             .any(|c| !matches!(c, Component::Normal(_)))
     }) {
-        return Err("Некорректный путь в архиве".into());
+        return Err(tr!("Некорректный путь в архиве", "Invalid archive path").into());
     }
     let dir = io(tempfile::tempdir_in(temp))?;
     let mut opts = vec![format!("-o{}", dir.path().display()), "-aos".into()];
@@ -85,10 +91,16 @@ impl Panel {
         for uri in data.uris() {
             let src = gio::File::for_uri(&uri)
                 .path()
-                .ok_or("Нет локального пути")?;
-            let name = src.file_name().ok_or("Нет имени файла")?;
+                .ok_or(tr!("Нет локального пути", "No local path"))?;
+            let name = src
+                .file_name()
+                .ok_or(tr!("Нет имени файла", "Missing file name"))?;
             if dest.join(name).symlink_metadata().is_ok() {
-                return Err(format!("Уже существует: {}", dest.join(name).display()));
+                return Err(localized!(
+                    "Уже существует: {}",
+                    "Already exists: {}",
+                    dest.join(name).display()
+                ));
             }
             files.push(src);
         }
@@ -198,7 +210,8 @@ pub fn connect(p: &Rc<Panel>) {
         // A destination can ask for the same URI list more than once.
         if state.borrow().is_none() {
             let names = q.selected().into_iter().map(|x| x.name).collect::<Vec<_>>();
-            q.status.set_text("  Извлечение файлов…");
+            q.status
+                .set_text(tr!("  Извлечение файлов…", "  Extracting files…"));
             let result = stage(&q.loc.borrow(), &names, q.tmp.path());
             state.replace(Some(result));
         }
@@ -219,12 +232,19 @@ pub fn connect(p: &Rc<Panel>) {
             let p = q.clone();
             glib::idle_add_local_once(move || {
                 if e.to_lowercase().contains("password") {
-                    if let Ok(pwd) = p.prompt("Введите пароль и повторите перетаскивание", "", true)
-                    {
+                    if let Ok(pwd) = p.prompt(
+                        tr!(
+                            "Введите пароль и повторите перетаскивание",
+                            "Enter the password and drag again"
+                        ),
+                        "",
+                        true,
+                    ) {
                         p.loc.borrow_mut().password = pwd;
                     }
                 } else {
-                    p.text("Ошибка извлечения", &e).ok();
+                    p.text(tr!("Ошибка извлечения", "Extraction failed"), &e)
+                        .ok();
                 }
             });
         }
@@ -239,13 +259,18 @@ pub fn connect(p: &Rc<Panel>) {
                     if let Err(e) = p.import_files(uris)
                         && !e.is_empty()
                     {
-                        p.text("Ошибка добавления в архив", &e).ok();
+                        p.text(
+                            tr!("Ошибка добавления в архив", "Could not add to archive"),
+                            &e,
+                        )
+                        .ok();
                     }
                 });
             } else if let Err(e) = q.receive(x, y, data) {
                 let p = q.clone();
                 glib::idle_add_local_once(move || {
-                    p.text("Ошибка извлечения", &e).ok();
+                    p.text(tr!("Ошибка извлечения", "Extraction failed"), &e)
+                        .ok();
                 });
             }
         });

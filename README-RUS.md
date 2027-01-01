@@ -2,6 +2,8 @@
 
 # SevenZip FM
 
+Для русской локали включается русский интерфейс, для остальных — английский.
+
 [Скачать и подключить репозитории](https://sevenzip.toshta.su/) · [Файлы релиза](https://github.com/EvilToasterDBU/sevenzip-fm/releases/latest)
 
 Для **x86_64 и AArch64** доступны пакеты pacman, APT, DNF и Flatpak. AppImage содержит 7-Zip и требует GTK 3 и glibc 2.39 или новее. В пакете для Arch Linux ARM используются статические подписи команд Dolphin. Пакет Arch для x86_64 также содержит плагин KIO с динамическими подписями.
