@@ -1,6 +1,6 @@
 pkgbase = sevenzip-fm
 	pkgdesc = GTK archive manager for 7-Zip with Dolphin integration
-	pkgver = 0.1.0
+	pkgver = 0.1.1
 	pkgrel = 1
 	url = https://github.com/EvilToasterDBU/sevenzip-fm
 	arch = x86_64
@@ -27,7 +27,7 @@ pkgbase = sevenzip-fm
 	depends = tar
 	optdepends = dolphin: KDE file manager context menu
 	optdepends = rar: update unencrypted RAR archives
-	source = sevenzip-fm-0.1.0.tar.gz::https://github.com/EvilToasterDBU/sevenzip-fm/archive/refs/tags/v0.1.0.tar.gz
-	sha256sums = 65490d5ad570eabbbbfe35998b43e0b616df9eff89bef4d92293c2a8a42276d0
+	source = sevenzip-fm-0.1.1.tar.gz::https://github.com/EvilToasterDBU/sevenzip-fm/archive/refs/tags/v0.1.1.tar.gz
+	sha256sums = 668e73e8efc838e53fad145a018e494e51b8f4d52c1f84fedc02fa51d7d9c59a
 
 pkgname = sevenzip-fm

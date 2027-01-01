@@ -73,6 +73,8 @@ sudo dnf install sevenzip-fm
 
 ### Flatpak
 
+[Пошаговая инструкция для автора по публикации Flatpak и подаче в Flathub](docs/flatpak-ru.md)
+
 Подключите Flathub для загрузки среды Freedesktop 25.08. Сама программа устанавливается из репозитория SevenZip FM. Обновляйте через `flatpak update --user`.
 
 ```sh
