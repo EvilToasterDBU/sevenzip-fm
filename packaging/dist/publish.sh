@@ -38,9 +38,14 @@ done
  gpg --batch -u "$fingerprint" -ba -o repodata/repomd.xml.asc repodata/repomd.xml
 )
 ostree init --mode=archive-z2 --repo=site/flatpak
-flatpak build-import-bundle --ref=app/io.github.EvilToasterDBU.SevenZipFM/x86_64/stable --gpg-sign="$fingerprint" site/flatpak release/sevenzip-fm.flatpak
-flatpak build-import-bundle --ref=app/io.github.EvilToasterDBU.SevenZipFM/aarch64/stable --gpg-sign="$fingerprint" site/flatpak release/sevenzip-fm-aarch64.flatpak
+flatpak build-import-bundle --gpg-sign="$fingerprint" site/flatpak release/sevenzip-fm.flatpak
+flatpak build-import-bundle --gpg-sign="$fingerprint" site/flatpak release/sevenzip-fm-aarch64.flatpak
 flatpak build-update-repo --gpg-sign="$fingerprint" --title="SevenZip FM" site/flatpak
+(
+ export XDG_DATA_HOME="$RUNNER_TEMP/flatpak-verify"
+ flatpak remote-add --user --gpg-import=site/packages.asc sevenzip "file://$PWD/site/flatpak"
+ flatpak install --noninteractive --user --no-deps sevenzip io.github.EvilToasterDBU.SevenZipFM
+)
 cat >site/sevenzip.flatpakrepo <<REPO
 [Flatpak Repo]
 Title=SevenZip FM
