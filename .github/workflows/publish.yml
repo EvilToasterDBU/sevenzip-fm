@@ -1,5 +1,8 @@
 name: Publish signed packages
 on:
+  workflow_run:
+    workflows: ['Linux packages']
+    types: [completed]
   workflow_dispatch:
     inputs:
       build:
@@ -10,7 +13,8 @@ permissions:
   actions: read
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success'))
+    concurrency: sevenzip-publish
     environment: github-pages
     runs-on: ubuntu-24.04
     permissions:
@@ -23,17 +27,23 @@ jobs:
       - name: Verify build origin
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN: ${{ inputs.build }}
+          RUN: ${{ inputs.build || github.event.workflow_run.id }}
         run: |
           [[ $RUN =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > run.json
-          jq -e '.path==".github/workflows/build.yml" and .conclusion=="success" and .head_branch=="main" and .event=="workflow_dispatch" and .head_repository.full_name==.repository.full_name' run.json
+          jq -e '.path==".github/workflows/build.yml" and .conclusion=="success" and ((.head_branch=="main" and .event=="workflow_dispatch") or .event=="push") and .head_repository.full_name==.repository.full_name' run.json
           git fetch origin "$(jq -r .head_sha run.json)" --depth=1
-          git diff --exit-code FETCH_HEAD HEAD -- Cargo.toml Cargo.lock src dolphin packaging/flatpak packaging/aur .github/workflows/build.yml packaging/dist/native.sh
+          git diff --exit-code FETCH_HEAD HEAD -- Cargo.toml Cargo.lock src dolphin packaging/flatpak packaging/aur .github/workflows/build.yml packaging/dist/native.sh packaging/dist/tag-sources.sh packaging/dist/PKGBUILD.arm
+          tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          git fetch origin "refs/tags/$tag:refs/tags/$tag" --depth=1
+          git diff --exit-code "$tag" HEAD -- Cargo.toml Cargo.lock src dolphin sevenzip-fm.desktop
+          if [[ $(jq -r .event run.json) == push ]]; then
+            [[ $(git rev-list -1 "$tag") == $(jq -r .head_sha run.json) ]]
+          fi
       - uses: actions/download-artifact@v4
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ inputs.build }}
+          run-id: ${{ inputs.build || github.event.workflow_run.id }}
           path: input
       - run: |
           sudo apt-get update -qq

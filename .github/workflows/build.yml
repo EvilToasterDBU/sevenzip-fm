@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - if: github.ref_type == 'tag'
+        run: bash packaging/dist/tag-sources.sh
       - run: |
           docker run --rm -v "$PWD:/repo" archlinux:base-devel bash -ec '
             pacman -Syu --noconfirm --needed rust gtk3 7zip kio kcoreaddons qt6-base cmake xdg-utils
@@ -38,6 +40,8 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+      - if: github.ref_type == 'tag'
+        run: bash packaging/dist/tag-sources.sh
       - run: |
           sudo apt-get update -qq
           sudo apt-get install -y libgtk-3-dev rpm squashfs-tools desktop-file-utils zsync
@@ -59,6 +63,8 @@ jobs:
       options: --privileged
     steps:
       - uses: actions/checkout@v4
+      - if: github.ref_type == 'tag'
+        run: bash packaging/dist/tag-sources.sh
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: sevenzip-fm.flatpak
@@ -75,6 +81,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - if: github.ref_type == 'tag'
+        run: bash packaging/dist/tag-sources.sh
       - uses: actions/download-artifact@v4
         with:
           name: native-aarch64
