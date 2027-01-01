@@ -37,12 +37,7 @@ gpg --show-keys --fingerprint sevenzip.asc
 ```sh
 sudo pacman-key --add sevenzip.asc
 sudo pacman-key --lsign-key 10E1742FB9C8398A4307A006E5F2A58A942809A3
-sudo tee -a /etc/pacman.conf <<'END'
-
-[sevenzip]
-SigLevel = Required DatabaseRequired
-Server = https://sevenzip.toshta.su/arch/$arch
-END
+grep -Fqx '[sevenzip]' /etc/pacman.conf || printf '%s\n' '' '[sevenzip]' 'SigLevel = Required DatabaseRequired' 'Server = https://sevenzip.toshta.su/arch/$arch' | sudo tee -a /etc/pacman.conf >/dev/null
 sudo pacman -Syu sevenzip-fm
 ```
 
@@ -59,15 +54,7 @@ sudo apt install sevenzip-fm
 
 ```sh
 sudo install -Dm644 sevenzip.asc /etc/pki/rpm-gpg/sevenzip.asc
-sudo tee /etc/yum.repos.d/sevenzip.repo <<'END'
-[sevenzip]
-name=SevenZip FM
-baseurl=https://sevenzip.toshta.su/rpm/
-enabled=1
-gpgcheck=1
-repo_gpgcheck=1
-gpgkey=file:///etc/pki/rpm-gpg/sevenzip.asc
-END
+printf '%s\n' '[sevenzip]' 'name=SevenZip FM' 'baseurl=https://sevenzip.toshta.su/rpm/' 'enabled=1' 'gpgcheck=1' 'repo_gpgcheck=1' 'gpgkey=file:///etc/pki/rpm-gpg/sevenzip.asc' | sudo tee /etc/yum.repos.d/sevenzip.repo >/dev/null
 sudo dnf install sevenzip-fm
 ```
 

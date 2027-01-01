@@ -1,0 +1,49 @@
+name: Refresh website
+on:
+  workflow_dispatch:
+    inputs:
+      deployment:
+        description: Successful signed publication run with repository data
+        required: true
+permissions:
+  contents: read
+  actions: read
+  pages: write
+  id-token: write
+jobs:
+  website:
+    if: github.ref == 'refs/heads/main'
+    concurrency: sevenzip-publish
+    environment: github-pages
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check signed publication
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.deployment }}
+        run: |
+          [[ $RUN =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN" > run.json
+          jq -e '.path==".github/workflows/publish.yml" and .conclusion=="success" and .head_branch=="main" and .head_repository.full_name==.repository.full_name' run.json
+          git fetch origin "$(jq -r .head_sha run.json)" --depth=1
+          git diff --exit-code FETCH_HEAD HEAD -- Cargo.toml site/packages.asc
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.deployment }}
+          name: github-pages
+          path: previous
+      - name: Preserve signed repositories and replace website files
+        run: |
+          mkdir public
+          tar xf previous/artifact.tar -C public
+          cmp public/packages.asc site/packages.asc
+          cp site/index.html site/CNAME docs/window.png packaging/flatpak/icon.svg public/
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+          test -f "public/arch/x86_64/sevenzip-fm-$version-1-x86_64.pkg.tar.zst"
+          sed -i "s/@VERSION@/$version/g" public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4

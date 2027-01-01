@@ -17,6 +17,15 @@ header,footer,details{border-color:var(--border)}.grid a{background:var(--card);
 #theme{max-width:145px}#arch-choice{font-size:16px;padding:10px 14px}
 nav strong{white-space:nowrap}nav{gap:14px}nav img{margin-right:-5px}.grid a{min-width:0}pre{border:1px solid var(--border)}:focus-visible{outline:3px solid #d87f16;outline-offset:3px}
 @media(max-width:600px){nav{height:auto;padding-block:14px;gap:8px}nav a{display:none}nav img{width:28px}#theme{max-width:105px}#lang,select{padding:7px}footer{flex-wrap:wrap}.row{gap:12px}.grid{grid-template-columns:1fr 1fr}.grid a{padding:14px}.grid a:last-child{grid-column:span 2}.hero h1{font-size:clamp(35px,10.8vw,48px)}}
+.commands{margin:16px 0;background:#132f3d;color:#eef6fa;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.commands pre{margin:0;padding:14px 18px 18px;border:0;border-radius:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2}
+.command-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 18px;background:#ffffff09;border-bottom:1px solid #ffffff20}
+.command-bar span{font:600 13px system-ui;color:#bed3dc}
+.copy{display:flex;align-items:center;gap:7px;min-height:36px;border:1px solid #67828e;border-radius:6px;padding:6px 12px;font:600 14px system-ui;color:#fff;background:#254554}
+.copy:hover,.copy:focus-visible{background:#355d6f}
+.copy::before{content:"";width:10px;height:12px;border:1.5px solid;border-radius:2px;box-shadow:-3px -3px 0 -1px #254554,-3px -3px 0 0 currentColor;margin:3px 3px 0}
+.copy.done{color:#acf3be;border-color:#76cc95}
+.copy.done::before{content:"✓";box-shadow:none;border:0;width:auto;height:auto;margin:0}
 </style>
 <nav><img src="icon.svg" alt=""><strong>SevenZip FM</strong><a href="https://github.com/EvilToasterDBU/sevenzip-fm">GitHub ↗</a><select id="theme" aria-label="Theme / Тема"><option value="auto" data-ru="◐ Авто">◐ System</option><option value="light" data-ru="☀ Светлая">☀ Light</option><option value="dark" data-ru="☾ Тёмная">☾ Dark</option></select><button id="lang">RU</button></nav>
 <header><div class="hero"><div><div class="tag">Linux · x86_64 / ARM64 · v@VERSION@</div><h1>SevenZip FM</h1>
@@ -40,30 +49,18 @@ nav strong{white-space:nowrap}nav{gap:14px}nav img{margin-right:-5px}.grid a{min
 <code>10E1 742F B9C8 398A 4307 A006 E5F2 A58A 9428 09A3</code>
 <pre>curl -fsSLo sevenzip.asc https://sevenzip.toshta.su/packages.asc
 gpg --show-keys --fingerprint sevenzip.asc</pre>
-<details><summary>Arch Linux / CachyOS</summary>
+<details><summary>Arch Linux / CachyOS · Fish &amp; Bash</summary>
+<p data-ru="На CachyOS вставьте команды прямо в Fish. Сначала скачайте и проверьте ключ выше.">On CachyOS, paste these commands directly into Fish. Download and verify the key above first.</p>
 <pre>sudo pacman-key --add sevenzip.asc
 sudo pacman-key --lsign-key 10E1742FB9C8398A4307A006E5F2A58A942809A3
-sudo tee -a /etc/pacman.conf &lt;&lt;'END'
-
-[sevenzip]
-SigLevel = Required DatabaseRequired
-Server = https://sevenzip.toshta.su/arch/$arch
-END
+grep -Fqx '[sevenzip]' /etc/pacman.conf || printf '%s\n' '' '[sevenzip]' 'SigLevel = Required DatabaseRequired' 'Server = https://sevenzip.toshta.su/arch/$arch' | sudo tee -a /etc/pacman.conf >/dev/null
 sudo pacman -Syu sevenzip-fm</pre></details>
 <details><summary>Ubuntu / Debian</summary><pre>sudo install -Dm644 sevenzip.asc /etc/apt/keyrings/sevenzip.asc
 echo 'deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/sevenzip.asc] https://sevenzip.toshta.su/apt/ ./' | sudo tee /etc/apt/sources.list.d/sevenzip.list
 sudo apt update
 sudo apt install sevenzip-fm</pre></details>
 <details><summary>Fedora</summary><pre>sudo install -Dm644 sevenzip.asc /etc/pki/rpm-gpg/sevenzip.asc
-sudo tee /etc/yum.repos.d/sevenzip.repo &lt;&lt;'END'
-[sevenzip]
-name=SevenZip FM
-baseurl=https://sevenzip.toshta.su/rpm/
-enabled=1
-gpgcheck=1
-repo_gpgcheck=1
-gpgkey=file:///etc/pki/rpm-gpg/sevenzip.asc
-END
+printf '%s\n' '[sevenzip]' 'name=SevenZip FM' 'baseurl=https://sevenzip.toshta.su/rpm/' 'enabled=1' 'gpgcheck=1' 'repo_gpgcheck=1' 'gpgkey=file:///etc/pki/rpm-gpg/sevenzip.asc' | sudo tee /etc/yum.repos.d/sevenzip.repo >/dev/null
 sudo dnf install sevenzip-fm</pre></details>
 <details><summary>Flatpak</summary><pre>flatpak remote-add --user --if-not-exists sevenzip https://sevenzip.toshta.su/sevenzip.flatpakrepo
 flatpak install --user sevenzip io.github.EvilToasterDBU.SevenZipFM
@@ -94,6 +91,41 @@ arch.onchange=()=>{prefs.set('arch',arch.value);updateDownloads()};updateDownloa
 if(!prefs.get('arch') && navigator.userAgentData?.getHighEntropyValues)
  navigator.userAgentData.getHighEntropyValues(['architecture','bitness']).then(i=>{if(!prefs.get('arch')&&i.architecture==='arm'&&i.bitness==='64'){arch.value='aarch64';updateDownloads()}}).catch(()=>{});
 
+function fallbackCopy(block){
+ const selection=window.getSelection();
+ const range=document.createRange();
+ range.selectNodeContents(block);
+ selection.removeAllRanges();
+ selection.addRange(range);
+ try{
+  if(document.execCommand('copy')){selection.removeAllRanges();return true}
+ }catch{}
+ return false;
+}
+document.querySelectorAll('pre').forEach(block=>{
+ const wrap=document.createElement('div'),bar=document.createElement('div');
+ const label=document.createElement('span'),button=document.createElement('button');
+ wrap.className='commands';bar.className='command-bar';
+ label.textContent='Fish / Bash';
+ button.type='button';button.className='copy';button.setAttribute('aria-live','polite');
+ function caption(en,ru){
+  button.dataset.ru=ru;button.dataset.en=en;
+  button.textContent=document.documentElement.lang==='ru'?ru:en;
+ }
+ caption('Copy commands','Копировать команды');
+ block.before(wrap);wrap.append(bar,block);bar.append(label,button);
+ let reset;
+ button.onclick=async()=>{
+  clearTimeout(reset);
+  let copied=false;
+  try{await navigator.clipboard.writeText(block.textContent);copied=true}
+  catch{copied=fallbackCopy(block)}
+  button.classList.toggle('done',copied);
+  if(copied)caption('Copied','Скопировано');
+  else caption('Select and copy manually','Скопируйте вручную');
+  reset=setTimeout(()=>{button.classList.remove('done');caption('Copy commands','Копировать команды')},2300);
+ };
+});
 function show(ru){
  document.documentElement.lang=ru?'ru':'en';toggle.textContent=ru?'EN':'RU';
  document.querySelectorAll('[data-ru]').forEach(n=>{n.dataset.en??=n.textContent;n.textContent=ru?n.dataset.ru:n.dataset.en});
