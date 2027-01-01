@@ -1,0 +1,23 @@
+[Desktop Entry]
+Type=Service
+MimeType=all/all;
+X-KDE-Protocols=file
+X-KDE-Submenu=SevenZip FM
+X-KDE-Priority=TopLevel
+Icon=application-x-7z-compressed
+Actions=SevenZipAdd;SevenZip7z;SevenZipZip;
+
+[Desktop Action SevenZipAdd]
+Name=Добавить к архиву…
+Icon=archive-insert
+Exec="@BIN@" --add %F
+
+[Desktop Action SevenZip7z]
+Name=Добавить в имя.7z
+Icon=application-x-7z-compressed
+Exec="@BIN@" --quick-7z %F
+
+[Desktop Action SevenZipZip]
+Name=Добавить в имя.zip
+Icon=application-zip
+Exec="@BIN@" --quick-zip %F

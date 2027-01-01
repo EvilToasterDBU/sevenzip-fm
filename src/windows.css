@@ -1,0 +1,14 @@
+#manager, #manager * {font-family:"Segoe UI","Liberation Sans",sans-serif;font-size:13px;color:#141414;text-shadow:none;}
+#manager, #manager menubar {background:#f0f0f0;}
+#manager menubar>menuitem {padding:2px 7px;}
+#manager button {border:1px solid transparent;border-radius:2px;box-shadow:none;background:none;padding:2px 6px;min-width:16px;min-height:18px;}
+#manager button:hover, #manager menubar>menuitem:hover {background:#e5f3ff;border-color:#99d1ff;}
+#manager button:active {background:#cce8ff;}
+#manager entry {background:white;border:1px solid #aaa;border-radius:0;min-height:22px;padding:0 4px;box-shadow:none;}
+#manager treeview, #manager treeview.view {background:white;-GtkTreeView-vertical-separator:1;}
+#manager treeview.view:selected {background:#cce8ff;color:black;}
+#manager treeview header button {background:#fafafa;border:0;border-bottom:1px solid #ddd;border-right:1px solid #ddd;border-radius:0;font-weight:normal;}
+#manager box>label {padding:4px;}
+#manager separator {background:#c8c8c8;margin:4px 2px;}
+#manager treeview rubberband { background: rgba(57,147,231,0.22); border: 1px solid #3993e7; }
+#tool-icon { -gtk-icon-style: symbolic; }

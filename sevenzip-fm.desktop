@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=SevenZip FM
+GenericName=Archive Manager
+GenericName[ru]=Менеджер архивов
+Comment=Browse, create and extract archives with 7-Zip
+Comment[ru]=Просмотр, создание и распаковка архивов через 7-Zip
+Icon=application-x-7z-compressed
+Exec=sevenzip-fm %f
+Terminal=false
+StartupWMClass=sevenzip-fm
+Categories=Utility;Archiving;Compression;
+Keywords=7-Zip;7zip;7z;zip;rar;archive;
+Keywords[ru]=7-Zip;7zip;7z;zip;rar;архив;архиватор;распаковка;
+MimeType=application/x-7z-compressed;application/zip;application/vnd.rar;application/x-tar;application/gzip;application/x-bzip;application/x-xz;application/x-lzma;application/zstd;application/x-compressed-tar;application/x-bzip-compressed-tar;application/x-xz-compressed-tar;application/x-lzma-compressed-tar;application/x-zstd-compressed-tar;application/vnd.ms-cab-compressed;application/x-arj;application/x-lha;

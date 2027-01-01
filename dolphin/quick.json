@@ -1,0 +1,7 @@
+{
+    "KPlugin": {
+        "Name": "SevenZip FM — имена архивов",
+        "Icon": "application-x-7z-compressed",
+        "MimeTypes": ["application/octet-stream", "inode/directory"]
+    }
+}

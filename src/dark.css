@@ -1,0 +1,34 @@
+window, dialog, menu, menubar, popover, .background, #manager, #manager menubar {
+    background-color: #202020;
+    background-image: none;
+    color: #f2f2f2;
+}
+#manager *, label, menuitem, button, entry, textview, textview text, treeview.view, accelerator, checkbutton {
+    color: #efefef;
+    text-shadow: none;
+}
+#manager treeview, #manager treeview.view, treeview.view, textview, textview text, viewport, scrolledwindow, #manager entry, entry {
+    background: #191919;
+    color: #eeeeee;
+    border-color: #535353;
+}
+#manager treeview header button, treeview header button, dialog button, combobox button {
+    background: #303030;
+    border-color: #494949;
+    box-shadow: none;
+}
+#manager treeview.view:hover, menuitem:hover, #manager menubar>menuitem:hover, #manager button:hover, dialog button:hover, combobox button:hover {
+    background: #383838;
+    border-color: #606060;
+}
+#manager treeview.view:selected, #manager treeview.view:selected:hover, selection, #manager button:active, menuitem:active {
+    background: #244e71;
+    color: #fff;
+}
+#manager entry:focus, entry:focus, dialog button.default {border-color: #65b9f1;}
+#manager separator, separator, paned>separator {background: #474747;}
+#manager image, #manager entry image {color: #e0e0e0;}
+scrollbar, scrollbar trough {background: #202020;}
+scrollbar slider {background: #666; border-color: transparent;}
+scrollbar slider:hover {background: #888;}
+menu {border:1px solid #484848;}

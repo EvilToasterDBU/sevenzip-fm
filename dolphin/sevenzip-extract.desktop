@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Service
+MimeType=@ARCHIVES@
+X-KDE-Protocols=file
+X-KDE-Submenu=SevenZip FM
+X-KDE-Priority=TopLevel
+Icon=application-x-7z-compressed
+Actions=SevenZipHere;SevenZipFolder;
+
+[Desktop Action SevenZipHere]
+Name=Распаковать здесь
+Icon=archive-extract
+Exec="@BIN@" --extract-here %F
+
+[Desktop Action SevenZipFolder]
+Name=Распаковать в отдельную папку
+Icon=folder
+Exec="@BIN@" --extract-folder %F

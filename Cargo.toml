@@ -1,0 +1,13 @@
+[package]
+name = "sevenzip-fm"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "GTK archive manager for 7-Zip with Dolphin integration"
+repository = "https://github.com/EvilToasterDBU/sevenzip-fm"
+
+[dependencies]
+gtk="0.18"
+tempfile="3"
+chrono="0.4"
+rustix = { version = "1", features = ["fs"] }
