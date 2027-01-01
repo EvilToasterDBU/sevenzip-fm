@@ -2,6 +2,12 @@
 
 # SevenZip FM
 
+[Скачать и подключить репозитории](https://sevenzip.toshta.su/) · [Файлы релиза](https://github.com/EvilToasterDBU/sevenzip-fm/releases/latest)
+
+Для **x86_64 и AArch64** доступны пакеты pacman, APT, DNF и Flatpak. AppImage содержит 7-Zip и требует GTK 3 и glibc 2.39 или новее. В пакете для Arch Linux ARM используются статические подписи команд Dolphin. Пакет Arch для x86_64 также содержит плагин KIO с динамическими подписями.
+
+Отпечаток ключа подписи пакетов — `10E1 742F B9C8 398A 4307 A006 E5F2 A58A 9428 09A3`. [Открытый ключ](site/packages.asc).
+
 Независимый файловый менеджер для Linux на Rust и GTK 3. Архивные операции выполняет установленный в PATH процесс `7z`. Программа не меняет системные ассоциации файлов.
 
 ![SevenZip FM](docs/window.png)

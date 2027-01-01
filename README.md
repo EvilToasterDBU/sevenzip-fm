@@ -2,6 +2,12 @@
 
 # SevenZip FM
 
+[Downloads and repositories](https://sevenzip.toshta.su/) · [Signed release files](https://github.com/EvilToasterDBU/sevenzip-fm/releases/latest)
+
+Linux packages for **x86_64 and AArch64** are available for pacman, APT, DNF and Flatpak. The AppImage includes 7-Zip and needs GTK 3 and glibc 2.39 or newer. The ARM build for Arch Linux includes Dolphin service menus with static labels. The x86_64 Arch package also ships the dynamic KIO label plugin.
+
+Package signing key fingerprint: `10E1 742F B9C8 398A 4307 A006 E5F2 A58A 9428 09A3`. [Public key](site/packages.asc).
+
 SevenZip FM is a Linux archive manager built with Rust and GTK 3. It runs the system `7z` command directly and adds archive actions to KDE Dolphin. The application interface is currently in Russian.
 
 ![SevenZip FM showing the contents of a ZIP archive in dark mode](docs/window.png)

@@ -1,23 +1,37 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+let initial='auto';try{initial=localStorage.theme||'auto'}catch{}
+document.documentElement.dataset.theme=initial==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):initial;
+</script>
 <title>SevenZip FM — Linux archive manager</title>
 <link rel="icon" href="icon.svg">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f7f6f1;color:#122d39;font:17px/1.55 system-ui,sans-serif}main,nav,footer{max-width:1220px;margin:auto;padding:0 5%}nav,footer,.row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}nav{height:86px}nav img{width:37px;margin-right:-12px}nav strong{margin-right:auto}a,button{color:inherit;font:inherit;font-weight:600;cursor:pointer;text-underline-offset:4px}button{background:none;border:0}header{background:#e5ebe8;background-image:radial-gradient(#bacdc7 0.8px,transparent 1px);background-size:18px 18px;border-block:1px solid #bbc9c5}.hero{max-width:1340px;margin:auto;padding:78px 5%;display:grid;grid-template-columns:4fr 6fr;align-items:center;gap:5%}.hero img{display:block;width:100%;border-radius:8px;box-shadow:0 20px 34px #142c3930}h1,h2{letter-spacing:-.055em;line-height:1.04;margin:18px 0}h1{font-size:clamp(48px,5.7vw,87px)}h2{font-size:clamp(32px,4vw,48px)}small,code,.tag{font:600 14px/1.6 monospace}.tag{letter-spacing:.08em;text-transform:uppercase}.hero p{max-width:440px;font-size:19px;margin-bottom:28px}.cta{display:inline-block;background:#ffbc53;padding:13px 22px;text-decoration:none;border:1px solid;border-radius:7px;box-shadow:0 3px #122d39}.cta:hover{background:#ffd287}section{margin:65px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:26px 0}.grid a{background:#fff;border:1px solid #c0ccc8;border-radius:9px;padding:20px;text-decoration:none}.grid a:hover{border-color:#122d39;background:#fff2d6}.grid span{display:block;font-size:14px;font-weight:400;margin-top:8px}.grid b{float:right}details{border-top:1px solid #c0ccc8;padding:18px 0}summary{cursor:pointer;font-weight:650;font-size:20px}pre{background:#132f3d;color:#eef6fa;border-radius:8px;padding:20px;overflow:auto;font:14px/1.65 monospace}code{overflow-wrap:anywhere}footer{padding-block:30px;border-top:1px solid #bbc9c5;font-size:14px}footer a:first-of-type{margin-left:auto}p{max-width:850px}#lang{border:1px solid;border-radius:5px;font-size:14px;padding:5px 10px}@media(max-width:850px){.hero{display:flex;flex-direction:column;align-items:start;padding-block:40px;gap:36px}nav,footer{gap:15px}nav{font-size:15px}.hero p{max-width:100%}footer a:first-of-type{margin:0}}
+
+:root{color-scheme:light;--bg:#f7f6f1;--ink:#122d39;--hero:#e5ebe8;--dot:#bacdc7;--border:#bbc9c5;--card:white;--hover:#fff2d6}
+:root[data-theme=dark]{color-scheme:dark;--bg:#10191f;--ink:#ecf2f0;--hero:#172731;--dot:#314753;--border:#374d58;--card:#1b2b35;--hover:#344351}
+body{background:var(--bg);color:var(--ink)}header{background-color:var(--hero);background-image:radial-gradient(var(--dot) .8px,transparent 1px)}
+header,footer,details{border-color:var(--border)}.grid a{background:var(--card);border-color:var(--border)}.grid a:hover{background:var(--hover);border-color:#eaa13e}
+.cta{color:#122d39}select,#lang{font:600 14px system-ui;color:inherit;background:var(--card);border:1px solid var(--border);border-radius:7px;padding:8px 10px}
+#theme{max-width:145px}#arch-choice{font-size:16px;padding:10px 14px}
+nav strong{white-space:nowrap}nav{gap:14px}nav img{margin-right:-5px}.grid a{min-width:0}pre{border:1px solid var(--border)}:focus-visible{outline:3px solid #d87f16;outline-offset:3px}
+@media(max-width:600px){nav{height:auto;padding-block:14px;gap:8px}nav a{display:none}nav img{width:28px}#theme{max-width:105px}#lang,select{padding:7px}footer{flex-wrap:wrap}.row{gap:12px}.grid{grid-template-columns:1fr 1fr}.grid a{padding:14px}.grid a:last-child{grid-column:span 2}.hero h1{font-size:clamp(35px,10.8vw,48px)}}
 </style>
-<nav><img src="icon.svg" alt=""><strong>SevenZip FM</strong><a href="https://github.com/EvilToasterDBU/sevenzip-fm">GitHub ↗</a><button id="lang">RU</button></nav>
-<header><div class="hero"><div><div class="tag">Linux · x86_64 · v@VERSION@</div><h1>SevenZip FM</h1>
+<nav><img src="icon.svg" alt=""><strong>SevenZip FM</strong><a href="https://github.com/EvilToasterDBU/sevenzip-fm">GitHub ↗</a><select id="theme" aria-label="Theme / Тема"><option value="auto" data-ru="◐ Авто">◐ System</option><option value="light" data-ru="☀ Светлая">☀ Light</option><option value="dark" data-ru="☾ Тёмная">☾ Dark</option></select><button id="lang">RU</button></nav>
+<header><div class="hero"><div><div class="tag">Linux · x86_64 / ARM64 · v@VERSION@</div><h1>SevenZip FM</h1>
 <p data-ru="Архиватор для Linux на базе 7-Zip. Перетаскивайте файлы в архив, сравнивайте папки в двух панелях и распаковывайте прямо из Dolphin.">A Linux archive manager powered by 7-Zip. Drag files into archives, browse two folders side by side and extract directly from Dolphin.</p>
 <a class="cta" href="#downloads" data-ru="Скачать для Linux ↓">Download for Linux ↓</a></div>
 <a href="window.png"><img src="window.png" width="995" height="425" style="height:auto" alt="SevenZip FM — ZIP archive"></a></div></header>
 <main><section id="downloads"><h2 data-ru="Скачать">Downloads</h2>
 <p data-ru="Интерфейс программы на русском. Для обновлений через пакетный менеджер подключите репозиторий ниже.">The application interface is in Russian. For package manager updates, use the repositories below.</p>
+<label class="row"><strong data-ru="Архитектура">Architecture</strong><select id="arch-choice"><option value="x86_64">x86_64 (Intel / AMD)</option><option value="aarch64">AArch64 (ARM64)</option></select></label>
 <div class="grid">
-<a id="arch" href="arch/x86_64/sevenzip-fm-@VERSION@-1-x86_64.pkg.tar.zst"><b>↓</b>Arch Linux<span>CachyOS · EndeavourOS</span></a>
+<a id="arch" href="arch/x86_64/sevenzip-fm-@VERSION@-1-x86_64.pkg.tar.zst"><b>↓</b>Arch Linux<span id="arch-name">CachyOS · EndeavourOS</span></a>
 <a href="apt/sevenzip-fm.deb"><b>↓</b>DEB<span>Ubuntu 24.04+ · Debian 13+</span></a>
-<a href="rpm/sevenzip-fm.rpm"><b>↓</b>RPM<span>Fedora · x86_64</span></a>
-<a data-file="SevenZip-FM.AppImage"><b>↓</b>AppImage<span>GTK 3 · glibc 2.39+</span></a>
-<a data-file="sevenzip-fm.flatpak"><b>↓</b>Flatpak<span>Freedesktop 25.08</span></a>
+<a href="rpm/sevenzip-fm.rpm"><b>↓</b>RPM<span>Fedora</span></a>
+<a href="https://github.com/EvilToasterDBU/sevenzip-fm/releases/download/v@VERSION@/SevenZip-FM.AppImage"><b>↓</b>AppImage<span>GTK 3 · glibc 2.39+</span></a>
+<a href="https://github.com/EvilToasterDBU/sevenzip-fm/releases/download/v@VERSION@/sevenzip-fm.flatpak"><b>↓</b>Flatpak<span>Freedesktop 25.08</span></a>
 </div>
 <p data-ru="В AppImage включён 7-Zip. Разрешите запуск файла в свойствах. Для Flatpak нужен подключённый Flathub для загрузки среды выполнения. Интеграция Dolphin доступна в пакетах Arch, DEB и RPM.">AppImage includes 7-Zip. Mark the file as executable to run it. Flatpak needs the Flathub remote for its runtime. Dolphin menus are included in Arch, DEB and RPM packages.</p>
 <div class="row"><a href="SHA256SUMS">SHA256</a><a href="SHA256SUMS.sig" data-ru="Подпись">Signature</a><a href="packages.asc" data-ru="Открытый ключ">Public key</a></div></section>
@@ -37,7 +51,7 @@ Server = https://sevenzip.toshta.su/arch/$arch
 END
 sudo pacman -Syu sevenzip-fm</pre></details>
 <details><summary>Ubuntu / Debian</summary><pre>sudo install -Dm644 sevenzip.asc /etc/apt/keyrings/sevenzip.asc
-echo 'deb [arch=amd64 signed-by=/etc/apt/keyrings/sevenzip.asc] https://sevenzip.toshta.su/apt/ ./' | sudo tee /etc/apt/sources.list.d/sevenzip.list
+echo 'deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/sevenzip.asc] https://sevenzip.toshta.su/apt/ ./' | sudo tee /etc/apt/sources.list.d/sevenzip.list
 sudo apt update
 sudo apt install sevenzip-fm</pre></details>
 <details><summary>Fedora</summary><pre>sudo install -Dm644 sevenzip.asc /etc/pki/rpm-gpg/sevenzip.asc
@@ -57,13 +71,34 @@ flatpak run io.github.EvilToasterDBU.SevenZipFM</pre></details></section></main>
 <footer>SevenZip FM · MIT<a id="docs" href="https://github.com/EvilToasterDBU/sevenzip-fm" data-ru="Документация">Documentation</a><a href="https://github.com/EvilToasterDBU/sevenzip-fm/issues" data-ru="Сообщить об ошибке">Report an issue</a></footer>
 <script>
 const project='https://github.com/EvilToasterDBU/sevenzip-fm';
-document.querySelectorAll('[data-file]').forEach(a=>a.href=project+'/releases/download/v@VERSION@/'+a.dataset.file);
+
 const toggle=document.querySelector('#lang');
+const prefs={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const theme=document.querySelector('#theme'),systemTheme=matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(){
+ document.documentElement.dataset.theme=theme.value==='auto'?(systemTheme.matches?'dark':'light'):theme.value;
+}
+theme.value=prefs.get('theme')||'auto';
+theme.onchange=()=>{prefs.set('theme',theme.value);applyTheme()};
+systemTheme.addEventListener('change',applyTheme);applyTheme();
+const arch=document.querySelector('#arch-choice');
+function updateDownloads(){
+ const arm=arch.value==='aarch64',suffix=arm?'-aarch64':'';
+ const base=project+'/releases/download/v@VERSION@/';
+ const assets=['sevenzip-fm-@VERSION@-1-'+arch.value+'.pkg.tar.zst','sevenzip-fm'+suffix+'.deb','sevenzip-fm'+suffix+'.rpm','SevenZip-FM'+suffix+'.AppImage','sevenzip-fm'+suffix+'.flatpak'];
+ document.querySelectorAll('.grid a').forEach((a,i)=>a.href=base+assets[i]);
+ document.querySelector('#arch-name').textContent=arm?'Arch Linux ARM':'CachyOS · EndeavourOS';
+}
+arch.value=prefs.get('arch')||(/aarch64|arm64/i.test(navigator.userAgent)?'aarch64':'x86_64');
+arch.onchange=()=>{prefs.set('arch',arch.value);updateDownloads()};updateDownloads();
+if(!prefs.get('arch') && navigator.userAgentData?.getHighEntropyValues)
+ navigator.userAgentData.getHighEntropyValues(['architecture','bitness']).then(i=>{if(!prefs.get('arch')&&i.architecture==='arm'&&i.bitness==='64'){arch.value='aarch64';updateDownloads()}}).catch(()=>{});
+
 function show(ru){
  document.documentElement.lang=ru?'ru':'en';toggle.textContent=ru?'EN':'RU';
  document.querySelectorAll('[data-ru]').forEach(n=>{n.dataset.en??=n.textContent;n.textContent=ru?n.dataset.ru:n.dataset.en});
  document.querySelector('#docs').href=project+(ru?'/blob/main/README-RUS.md':'');
 }
-show((localStorage.language||navigator.language).startsWith('ru'));
-toggle.onclick=()=>{show(document.documentElement.lang!=='ru');localStorage.language=document.documentElement.lang};
+show((prefs.get('language')||navigator.language).startsWith('ru'));
+toggle.onclick=()=>{show(document.documentElement.lang!=='ru');prefs.set("language",document.documentElement.lang)};
 </script></html>

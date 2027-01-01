@@ -57,7 +57,8 @@ jobs:
           tag=v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" release/* --clobber
+            gh release edit "$tag" --notes "Linux x86_64 and AArch64 packages. The UI is in Russian. For installation and signed repositories see https://sevenzip.toshta.su/."
           else
-            gh release create "$tag" --verify-tag --title "SevenZip FM $tag" --notes "Linux x86_64 packages. The UI is in Russian. For installation and signed repositories see https://sevenzip.toshta.su/." release/*
+            gh release create "$tag" --verify-tag --title "SevenZip FM $tag" --notes "Linux x86_64 and AArch64 packages. The UI is in Russian. For installation and signed repositories see https://sevenzip.toshta.su/." release/*
           fi
       - uses: actions/deploy-pages@v4
