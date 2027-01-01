@@ -22,6 +22,15 @@ SevenZip FM is a Linux archive manager built with Rust and GTK 3. It runs the sy
 
 ## Install with updates
 
+For Arch, CachyOS, EndeavourOS, Garuda, Ubuntu 24.04+, Debian 13+ and Fedora on x86_64 or AArch64, run the [signed repository installer](https://sevenzip.toshta.su/install.sh) in Fish or Bash.
+
+~~~sh
+curl -fsSL https://sevenzip.toshta.su/install.sh | bash
+~~~
+
+The installer verifies the repository key fingerprint and asks for administrator privileges. Review the script before running it if desired. On Arch it performs a full system upgrade with pacman -Syu.
+
+
 Choose one installation method. If you previously used `./install.sh`, the local copy in `~/.local/bin` may take precedence over a system package.
 
 ### Verify the signing key

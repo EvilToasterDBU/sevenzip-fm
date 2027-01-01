@@ -39,7 +39,7 @@ jobs:
           mkdir public
           tar xf previous/artifact.tar -C public
           cmp public/packages.asc site/packages.asc
-          cp site/index.html site/CNAME docs/window.png packaging/flatpak/icon.svg public/
+          cp site/index.html site/install.sh site/CNAME docs/window.png packaging/flatpak/icon.svg public/
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
           test -f "public/arch/x86_64/sevenzip-fm-$version-1-x86_64.pkg.tar.zst"
           sed -i "s/@VERSION@/$version/g" public/index.html

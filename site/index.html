@@ -46,6 +46,11 @@ nav strong{white-space:nowrap}nav{gap:14px}nav img{margin-right:-5px}.grid a{min
 <div class="row"><a href="SHA256SUMS">SHA256</a><a href="SHA256SUMS.sig" data-ru="Подпись">Signature</a><a href="packages.asc" data-ru="Открытый ключ">Public key</a></div></section>
 <section><h2 data-ru="Установка с обновлениями">Install with updates</h2>
 <p data-ru="Перед подключением стороннего репозитория сверьте отпечаток ключа с опубликованным в GitHub.">Before trusting the repository, compare the key fingerprint with the one published on GitHub.</p>
+<h3 data-ru="Автоматическая установка">Automatic installation</h3>
+<p data-ru="Установщик определит дистрибутив и архитектуру, проверит ключ и подключит подписанный репозиторий. Команда работает в Fish и Bash. Для установки потребуются права администратора.">The installer detects your distribution and architecture, verifies the key and configures the signed repository. This command works in Fish and Bash. Installation requires administrator privileges.</p>
+<pre>curl -fsSL https://sevenzip.toshta.su/install.sh | bash</pre>
+<p><a href="install.sh" data-ru="Посмотреть установщик">Review installer</a></p>
+<h3 data-ru="Ручная установка">Manual installation</h3>
 <code>10E1 742F B9C8 398A 4307 A006 E5F2 A58A 9428 09A3</code>
 <pre>curl -fsSLo sevenzip.asc https://sevenzip.toshta.su/packages.asc
 gpg --show-keys --fingerprint sevenzip.asc</pre>
