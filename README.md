@@ -6,8 +6,6 @@
 
 Linux packages for **x86_64 and AArch64** are available for pacman, APT, DNF and Flatpak. The AppImage includes 7-Zip and needs GTK 3 and glibc 2.39 or newer. The ARM build for Arch Linux includes Dolphin service menus with static labels. The x86_64 Arch package also ships the dynamic KIO label plugin.
 
-Package signing key fingerprint: `10E1 742F B9C8 398A 4307 A006 E5F2 A58A 9428 09A3`. [Public key](site/packages.asc).
-
 SevenZip FM is a Linux archive manager built with Rust and GTK 3. It runs the system `7z` command directly and adds archive actions to KDE Dolphin. The application interface is currently in Russian.
 
 ![SevenZip FM showing the contents of a ZIP archive in dark mode](docs/window.png)
@@ -19,6 +17,76 @@ SevenZip FM is a Linux archive manager built with Rust and GTK 3. It runs the sy
 - Create encrypted archives, split volumes, test archive integrity and calculate SHA-256 checksums.
 - Use light or dark mode with system icons. File icons inside archives are chosen by name without extracting the files.
 - Create a 7z or ZIP archive directly from Dolphin's context menu. Existing archives are preserved by adding a number to the new name.
+
+## Install with updates
+
+Choose one installation method. If you previously used `./install.sh`, the local copy in `~/.local/bin` may take precedence over a system package.
+
+### Verify the signing key
+
+Download the key and compare the **entire fingerprint** with the value below. Stop if it does not match.
+
+```sh
+curl -fsSLo sevenzip.asc https://sevenzip.toshta.su/packages.asc
+gpg --show-keys --fingerprint sevenzip.asc
+```
+
+Package signing key fingerprint: `10E1 742F B9C8 398A 4307 A006 E5F2 A58A 9428 09A3`. [Public key](site/packages.asc).
+
+### Arch Linux / CachyOS / Arch Linux ARM
+
+Add the `[sevenzip]` section to `/etc/pacman.conf` only once. Update with `sudo pacman -Syu`.
+
+```sh
+sudo pacman-key --add sevenzip.asc
+sudo pacman-key --lsign-key 10E1742FB9C8398A4307A006E5F2A58A942809A3
+sudo tee -a /etc/pacman.conf <<'END'
+
+[sevenzip]
+SigLevel = Required DatabaseRequired
+Server = https://sevenzip.toshta.su/arch/$arch
+END
+sudo pacman -Syu sevenzip-fm
+```
+
+### Ubuntu 24.04+ / Debian 13+
+
+```sh
+sudo install -Dm644 sevenzip.asc /etc/apt/keyrings/sevenzip.asc
+echo 'deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/sevenzip.asc] https://sevenzip.toshta.su/apt/ ./' | sudo tee /etc/apt/sources.list.d/sevenzip.list
+sudo apt update
+sudo apt install sevenzip-fm
+```
+
+### Fedora
+
+```sh
+sudo install -Dm644 sevenzip.asc /etc/pki/rpm-gpg/sevenzip.asc
+sudo tee /etc/yum.repos.d/sevenzip.repo <<'END'
+[sevenzip]
+name=SevenZip FM
+baseurl=https://sevenzip.toshta.su/rpm/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/sevenzip.asc
+END
+sudo dnf install sevenzip-fm
+```
+
+### Flatpak
+
+Enable Flathub for the Freedesktop 25.08 runtime. The app comes from the SevenZip FM repository. Update with `flatpak update --user`.
+
+```sh
+flatpak remote-add --user --if-not-exists sevenzip https://sevenzip.toshta.su/sevenzip.flatpakrepo
+flatpak install --user sevenzip io.github.EvilToasterDBU.SevenZipFM
+flatpak run io.github.EvilToasterDBU.SevenZipFM
+```
+
+### AppImage
+
+Download the [AppImage](https://sevenzip.toshta.su/#downloads) for your architecture, mark it as executable in file properties and open it. Download a new version to update. AppImage and Flatpak do not install Dolphin menus.
 
 ## Build and install
 

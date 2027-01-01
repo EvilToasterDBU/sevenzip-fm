@@ -6,12 +6,82 @@
 
 Для **x86_64 и AArch64** доступны пакеты pacman, APT, DNF и Flatpak. AppImage содержит 7-Zip и требует GTK 3 и glibc 2.39 или новее. В пакете для Arch Linux ARM используются статические подписи команд Dolphin. Пакет Arch для x86_64 также содержит плагин KIO с динамическими подписями.
 
-Отпечаток ключа подписи пакетов — `10E1 742F B9C8 398A 4307 A006 E5F2 A58A 9428 09A3`. [Открытый ключ](site/packages.asc).
-
 Независимый файловый менеджер для Linux на Rust и GTK 3. Архивные операции выполняет установленный в PATH процесс `7z`. Программа не меняет системные ассоциации файлов.
 
 ![SevenZip FM](docs/window.png)
 
+
+## Установка с обновлениями
+
+Выберите один вариант установки. Если вы уже запускали `./install.sh`, локальная копия в `~/.local/bin` может иметь приоритет над системным пакетом.
+
+### Проверка ключа
+
+Скачайте ключ и сравните **весь отпечаток** с указанным ниже. При несовпадении остановитесь.
+
+```sh
+curl -fsSLo sevenzip.asc https://sevenzip.toshta.su/packages.asc
+gpg --show-keys --fingerprint sevenzip.asc
+```
+
+Отпечаток ключа подписи пакетов — `10E1 742F B9C8 398A 4307 A006 E5F2 A58A 9428 09A3`. [Открытый ключ](site/packages.asc).
+
+### Arch Linux / CachyOS / Arch Linux ARM
+
+Добавьте секцию `[sevenzip]` в `/etc/pacman.conf` только один раз. После установки обновляйте через `sudo pacman -Syu`.
+
+```sh
+sudo pacman-key --add sevenzip.asc
+sudo pacman-key --lsign-key 10E1742FB9C8398A4307A006E5F2A58A942809A3
+sudo tee -a /etc/pacman.conf <<'END'
+
+[sevenzip]
+SigLevel = Required DatabaseRequired
+Server = https://sevenzip.toshta.su/arch/$arch
+END
+sudo pacman -Syu sevenzip-fm
+```
+
+### Ubuntu 24.04+ / Debian 13+
+
+```sh
+sudo install -Dm644 sevenzip.asc /etc/apt/keyrings/sevenzip.asc
+echo 'deb [arch=amd64,arm64 signed-by=/etc/apt/keyrings/sevenzip.asc] https://sevenzip.toshta.su/apt/ ./' | sudo tee /etc/apt/sources.list.d/sevenzip.list
+sudo apt update
+sudo apt install sevenzip-fm
+```
+
+### Fedora
+
+```sh
+sudo install -Dm644 sevenzip.asc /etc/pki/rpm-gpg/sevenzip.asc
+sudo tee /etc/yum.repos.d/sevenzip.repo <<'END'
+[sevenzip]
+name=SevenZip FM
+baseurl=https://sevenzip.toshta.su/rpm/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=file:///etc/pki/rpm-gpg/sevenzip.asc
+END
+sudo dnf install sevenzip-fm
+```
+
+### Flatpak
+
+Подключите Flathub для загрузки среды Freedesktop 25.08. Сама программа устанавливается из репозитория SevenZip FM. Обновляйте через `flatpak update --user`.
+
+```sh
+flatpak remote-add --user --if-not-exists sevenzip https://sevenzip.toshta.su/sevenzip.flatpakrepo
+flatpak install --user sevenzip io.github.EvilToasterDBU.SevenZipFM
+flatpak run io.github.EvilToasterDBU.SevenZipFM
+```
+
+### AppImage
+
+Скачайте [AppImage](https://sevenzip.toshta.su/#downloads) для своей архитектуры, разрешите запуск в свойствах файла и откройте его. Для обновления скачайте новую версию. В AppImage и Flatpak меню Dolphin не входит.
+
+## Сборка из исходников
 
 Для CachyOS и Arch нужны Rust с Cargo, gtk3, pkgconf, 7zip, coreutils и xdg-utils. Запуск из каталога проекта
 
