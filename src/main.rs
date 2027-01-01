@@ -965,12 +965,12 @@ impl Panel {
                         concat!(
                             "SevenZip FM ",
                             env!("CARGO_PKG_VERSION"),
-                            " · Rust / GTK 3\nНезависимый интерфейс для 7z"
+                            " · Rust / GTK 3\nНезависимый интерфейс для 7z\nАвтор: EvilToasterDBU aka toshtaru"
                         ),
                         concat!(
                             "SevenZip FM ",
                             env!("CARGO_PKG_VERSION"),
-                            " · Rust / GTK 3\nIndependent interface for 7z"
+                            " · Rust / GTK 3\nIndependent interface for 7z\nAuthor: EvilToasterDBU aka toshtaru"
                         )
                     ),
                     false,

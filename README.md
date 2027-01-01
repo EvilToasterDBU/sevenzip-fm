@@ -2,6 +2,8 @@
 
 # SevenZip FM
 
+Author: **EvilToasterDBU aka toshtaru**
+
 [Downloads and repositories](https://sevenzip.toshta.su/) · [Signed release files](https://github.com/EvilToasterDBU/sevenzip-fm/releases/latest)
 
 Linux packages for **x86_64 and AArch64** are available for pacman, APT, DNF and Flatpak. The AppImage includes 7-Zip and needs GTK 3 and glibc 2.39 or newer. The ARM build for Arch Linux includes Dolphin service menus with static labels. The x86_64 Arch package also ships the dynamic KIO label plugin.

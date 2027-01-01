@@ -5,7 +5,7 @@
   <summary>Browse, create and extract archives</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
-  <developer id="io.github.EvilToasterDBU"><name>EvilToasterDBU</name></developer>
+  <developer id="io.github.EvilToasterDBU"><name>EvilToasterDBU aka toshtaru</name></developer>
   <description>
     <p>Manage files and archives in one or two panes. Create encrypted archives, split volumes, test archive integrity and extract individual files with 7-Zip.</p>
     <p>The interface supports English and Russian. Desktop file manager plugins are available separately in the native version.</p>

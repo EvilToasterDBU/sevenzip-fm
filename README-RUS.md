@@ -2,6 +2,8 @@
 
 # SevenZip FM
 
+Автор: **EvilToasterDBU aka toshtaru**
+
 Для русской локали включается русский интерфейс, для остальных — английский.
 
 [Скачать и подключить репозитории](https://sevenzip.toshta.su/) · [Файлы релиза](https://github.com/EvilToasterDBU/sevenzip-fm/releases/latest)
