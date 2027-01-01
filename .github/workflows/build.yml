@@ -29,7 +29,13 @@ jobs:
           name: arch
           path: out/
   native:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: ubuntu-24.04}
+          - {arch: aarch64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -38,10 +44,16 @@ jobs:
           bash packaging/dist/native.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: native
+          name: native-${{ matrix.arch }}
           path: out/
   flatpak:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: x86_64, runner: ubuntu-24.04}
+          - {arch: aarch64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
     container:
       image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-25.08
       options: --privileged
@@ -51,9 +63,39 @@ jobs:
         with:
           bundle: sevenzip-fm.flatpak
           manifest-path: packaging/flatpak/io.github.EvilToasterDBU.SevenZipFM.yml
-          cache-key: flatpak-builder-v1
+          cache-key: flatpak-builder-v1-${{ matrix.arch }}
+          arch: ${{ matrix.arch }}
           upload-artifact: false
       - uses: actions/upload-artifact@v4
         with:
-          name: flatpak
+          name: flatpak-${{ matrix.arch }}
           path: sevenzip-fm.flatpak
+  arch-arm:
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: native-aarch64
+      - run: |
+          tar xf arm-stage.tar usr/lib/sevenzip-fm/sevenzip-fm
+          readelf -h usr/lib/sevenzip-fm/sevenzip-fm | grep AArch64
+          docker run --rm -v "$PWD:/repo" archlinux:base-devel bash -ec '
+            useradd -m builder
+            cd /home/builder
+            cp /repo/packaging/dist/PKGBUILD.arm PKGBUILD
+            cp /repo/arm-stage.tar .
+            sed -i "s/^CARCH=.*/CARCH=aarch64/" /etc/makepkg.conf
+            sed -i "s/^pkgver=.*/$(grep ^pkgver= /repo/packaging/aur/PKGBUILD)/" PKGBUILD
+            su builder -c "makepkg -dA --noconfirm"
+            mkdir -p /repo/out
+            cp sevenzip-fm-[0-9]*-aarch64.pkg.tar.zst /repo/out/
+            cd /repo/out
+            repo-add sevenzip.db.tar.gz *.pkg.tar.zst
+            rm -f sevenzip.db sevenzip.files
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-arm
+          path: out/
