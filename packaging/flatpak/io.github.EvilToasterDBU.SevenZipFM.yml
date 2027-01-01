@@ -1,0 +1,49 @@
+app-id: io.github.EvilToasterDBU.SevenZipFM
+runtime: org.freedesktop.Platform
+runtime-version: '25.08'
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: sevenzip-fm
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --filesystem=home
+  - --filesystem=/run/media
+  - --filesystem=/media
+modules:
+  - name: sevenzip
+    buildsystem: simple
+    build-commands:
+      - make -C CPP/7zip/Bundles/Alone2 -f makefile.gcc -j$FLATPAK_BUILDER_N_JOBS
+      - install -Dm755 "$(find CPP/7zip/Bundles/Alone2 -type f -name 7zz -print -quit)" /app/bin/7z
+      - install -Dm644 DOC/License.txt DOC/unRarLicense.txt -t /app/share/licenses/7zip
+    sources:
+      - type: archive
+        url: https://github.com/ip7z/7zip/releases/download/26.07/7z2607-src.tar.xz
+        sha256: f1ed25ecc098873afa6de38ebc19c796920f43b28521cd93019a4141da9bebe7
+        strip-components: 0
+  - name: sevenzip-fm
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/sevenzip-fm/cargo
+    build-commands:
+      - cargo build --frozen --release
+      - install -Dm755 target/release/sevenzip-fm /app/bin/sevenzip-fm
+      - install -Dm644 LICENSE /app/share/licenses/sevenzip-fm/LICENSE
+      - desktop-file-install --dir=/app/share/applications --set-icon=$FLATPAK_ID sevenzip-fm.desktop
+      - mv /app/share/applications/sevenzip-fm.desktop /app/share/applications/$FLATPAK_ID.desktop
+      - install -Dm644 icon.svg /app/share/icons/hicolor/scalable/apps/$FLATPAK_ID.svg
+      - install -Dm644 $FLATPAK_ID.metainfo.xml /app/share/metainfo/$FLATPAK_ID.metainfo.xml
+    sources:
+      - type: archive
+        url: https://github.com/EvilToasterDBU/sevenzip-fm/archive/refs/tags/v0.1.0.tar.gz
+        sha256: 65490d5ad570eabbbbfe35998b43e0b616df9eff89bef4d92293c2a8a42276d0
+      - cargo-sources.json
+      - type: file
+        path: icon.svg
+      - type: file
+        path: io.github.EvilToasterDBU.SevenZipFM.metainfo.xml
