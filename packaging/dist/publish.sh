@@ -30,6 +30,7 @@ cp input/native/*.AppImage input/flatpak/*.flatpak release/
  createrepo_c .
  gpg --batch -u "$fingerprint" -ba -o repodata/repomd.xml.asc repodata/repomd.xml
 )
+ostree init --mode=archive-z2 --repo=site/flatpak
 flatpak build-import-bundle --ref=app/io.github.EvilToasterDBU.SevenZipFM/x86_64/stable --gpg-sign="$fingerprint" site/flatpak release/sevenzip-fm.flatpak
 flatpak build-update-repo --gpg-sign="$fingerprint" --title="SevenZip FM" site/flatpak
 cat >site/sevenzip.flatpakrepo <<REPO
