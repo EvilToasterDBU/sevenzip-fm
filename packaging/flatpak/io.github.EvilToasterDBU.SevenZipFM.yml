@@ -40,8 +40,8 @@ modules:
       - install -Dm644 $FLATPAK_ID.metainfo.xml /app/share/metainfo/$FLATPAK_ID.metainfo.xml
     sources:
       - type: archive
-        url: https://github.com/EvilToasterDBU/sevenzip-fm/archive/refs/tags/v0.1.0.tar.gz
-        sha256: 65490d5ad570eabbbbfe35998b43e0b616df9eff89bef4d92293c2a8a42276d0
+        url: https://github.com/EvilToasterDBU/sevenzip-fm/archive/refs/tags/v0.1.1.tar.gz
+        sha256: 668e73e8efc838e53fad145a018e494e51b8f4d52c1f84fedc02fa51d7d9c59a
       - cargo-sources.json
       - type: file
         path: icon.svg
