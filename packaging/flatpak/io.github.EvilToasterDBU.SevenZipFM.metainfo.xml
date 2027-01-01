@@ -8,12 +8,15 @@
   <developer id="io.github.EvilToasterDBU"><name>EvilToasterDBU</name></developer>
   <description>
     <p>Manage files and archives in one or two panes. Create encrypted archives, split volumes, test archive integrity and extract individual files with 7-Zip.</p>
-    <p>The interface is in Russian. Desktop file manager plugins are available separately in the native version.</p>
+    <p>The interface supports English and Russian. Desktop file manager plugins are available separately in the native version.</p>
   </description>
   <launchable type="desktop-id">io.github.EvilToasterDBU.SevenZipFM.desktop</launchable>
   <url type="homepage">https://github.com/EvilToasterDBU/sevenzip-fm</url>
   <url type="bugtracker">https://github.com/EvilToasterDBU/sevenzip-fm/issues</url>
   <screenshots><screenshot type="default"><image>https://raw.githubusercontent.com/EvilToasterDBU/sevenzip-fm/f78afe488fdac86d6f24ba7b5d458f1d61408052/docs/window.png</image></screenshot></screenshots>
-  <releases><release version="0.1.0" date="2027-01-01"/></releases>
+  <languages><lang percentage="100">en</lang><lang percentage="100">ru</lang></languages>
+  <releases>
+    <release version="0.1.1" date="2027-01-01"><description><p>Added an English interface for users with non-Russian locales.</p></description></release>
+    <release version="0.1.0" date="2027-01-01"/></releases>
   <content_rating type="oars-1.1"/>
 </component>

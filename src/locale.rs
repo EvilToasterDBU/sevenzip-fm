@@ -15,12 +15,12 @@ pub fn russian() -> bool {
 }
 
 macro_rules! tr {
-    ($ru:literal,$en:literal) => {
+    ($ru:expr,$en:expr) => {
         if crate::locale::russian() { $ru } else { $en }
     };
 }
 macro_rules! localized {
-    ($ru:literal,$en:literal $(,$arg:expr)* $(,)?) => {if crate::locale::russian(){format!($ru,$($arg),*)}else{format!($en,$($arg),*)}};
+    ($ru:expr,$en:expr $(,$arg:expr)* $(,)?) => {if crate::locale::russian(){format!($ru,$($arg),*)}else{format!($en,$($arg),*)}};
 }
 #[test]
 fn language_selection() {

@@ -962,8 +962,16 @@ impl Panel {
                 message(
                     w,
                     tr!(
-                        "SevenZip FM 0.1 · Rust / GTK 3\nНезависимый интерфейс для 7z",
-                        "SevenZip FM 0.1 · Rust / GTK 3\nIndependent interface for 7z"
+                        concat!(
+                            "SevenZip FM ",
+                            env!("CARGO_PKG_VERSION"),
+                            " · Rust / GTK 3\nНезависимый интерфейс для 7z"
+                        ),
+                        concat!(
+                            "SevenZip FM ",
+                            env!("CARGO_PKG_VERSION"),
+                            " · Rust / GTK 3\nIndependent interface for 7z"
+                        )
                     ),
                     false,
                 );

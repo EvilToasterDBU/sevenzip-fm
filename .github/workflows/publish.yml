@@ -73,8 +73,8 @@ jobs:
                 sleep $((attempt * 3))
               done
             done
-            gh release edit "$tag" --notes "Linux x86_64 and AArch64 packages. The UI is in Russian. For installation and signed repositories see https://sevenzip.toshta.su/."
+            gh release edit "$tag" --notes "Linux x86_64 and AArch64 packages. English is now the default for non-Russian locales. Russian is selected automatically for ru locales. Includes localized Dolphin menus. For installation and signed repositories see https://sevenzip.toshta.su/."
           else
-            gh release create "$tag" --verify-tag --title "SevenZip FM $tag" --notes "Linux x86_64 and AArch64 packages. The UI is in Russian. For installation and signed repositories see https://sevenzip.toshta.su/." release/*
+            gh release create "$tag" --verify-tag --title "SevenZip FM $tag" --notes "Linux x86_64 and AArch64 packages. English is now the default for non-Russian locales. Russian is selected automatically for ru locales. Includes localized Dolphin menus. For installation and signed repositories see https://sevenzip.toshta.su/." release/*
           fi
       - uses: actions/deploy-pages@v4
